@@ -198,10 +198,14 @@ def test_bundle_vc_runtime_dlls_raises_when_missing(tmp_path: Path) -> None:
 
 def test_installer_script_has_uninstall_cleanup_and_all_language_prompts() -> None:
     iss_text = (REPO_ROOT / "installer" / "framescale.iss").read_text(encoding="utf-8-sig")
+    assert "function InitializeUninstall(): Boolean;" in iss_text
+    assert "function ShowUninstallConfirmDialog(" in iss_text
+    assert "DataCheck.Checked := False;" in iss_text
+    assert "OutputCheck.Checked := False;" in iss_text
     assert "procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);" in iss_text
     assert "CleanupUpdateLeftovers(AppDir);" in iss_text
-    assert "if not UninstallSilent then" in iss_text
-    assert "MB_YESNO or MB_DEFBUTTON2" in iss_text
+    assert "{param:REMOVEUSERDATA|0}" in iss_text
+    assert "{param:REMOVEOUTPUTDIR|0}" in iss_text
     assert "{localappdata}\\FrameScale" in iss_text
     for lang in (
         "english",
@@ -214,5 +218,7 @@ def test_installer_script_has_uninstall_cleanup_and_all_language_prompts() -> No
         "german",
         "french",
     ):
-        assert f"{lang}.UninstallRemoveDataPrompt=" in iss_text
-        assert f"{lang}.UninstallRemoveOutputPrompt=" in iss_text
+        assert f"{lang}.UninstallConfirmText=" in iss_text
+        assert f"{lang}.UninstallRemoveDataCheck=" in iss_text
+        assert f"{lang}.UninstallRemoveOutputCheck=" in iss_text
+        assert f"{lang}.UninstallBtnText=" in iss_text

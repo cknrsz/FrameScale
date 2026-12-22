@@ -79,24 +79,42 @@ Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [CustomMessages]
-english.UninstallRemoveDataPrompt=Do you also want to delete FrameScale user data (configuration, task history, caches, logs, and UI cache)?%n%nChoose "No" if you plan to reinstall later and keep your settings.
-english.UninstallRemoveOutputPrompt=Files were found in the default output folder:%n%1%n%nDo you also want to delete this output folder and its files?
-chinesesimplified.UninstallRemoveDataPrompt=是否同时删除 FrameScale 的用户数据（配置文件、任务记录、缓存、日志及界面缓存）？%n%n如果之后计划重新安装并保留设置，请选择“否”。
-chinesesimplified.UninstallRemoveOutputPrompt=检测到默认输出目录中仍有文件：%n%1%n%n是否一并删除该输出目录及其中的文件？
-chinesetraditional.UninstallRemoveDataPrompt=是否同時刪除 FrameScale 的使用者資料（設定檔、工作記錄、快取、日誌及介面快取）？%n%n如果之後計畫重新安裝並保留設定，請選擇「否」。
-chinesetraditional.UninstallRemoveOutputPrompt=偵測到預設輸出資料夾中仍有檔案：%n%1%n%n是否一併刪除該輸出資料夾及其中的檔案？
-japanese.UninstallRemoveDataPrompt=FrameScale のユーザーデータ（設定ファイル、タスク履歴、キャッシュ、ログ、UI キャッシュ）も削除しますか？%n%n後で再インストールして設定を引き継ぐ場合は「いいえ」を選択してください。
-japanese.UninstallRemoveOutputPrompt=既定の出力フォルダーにファイルが残っています：%n%1%n%nこの出力フォルダーと中のファイルも削除しますか？
-korean.UninstallRemoveDataPrompt=FrameScale 사용자 데이터(설정 파일, 작업 기록, 캐시, 로그 및 UI 캐시)도 삭제하시겠습니까?%n%n나중에 다시 설치하여 설정을 유지하려면 "아니요"를 선택하세요.
-korean.UninstallRemoveOutputPrompt=기본 출력 폴더에 파일이 남아 있습니다:%n%1%n%n이 출력 폴더와 내부 파일도 함께 삭제하시겠습니까?
-russian.UninstallRemoveDataPrompt=Удалить также пользовательские данные FrameScale (конфигурацию, историю задач, кэш, журналы и кэш интерфейса)?%n%nВыберите «Нет», если планируете переустановить программу с сохранением настроек.
-russian.UninstallRemoveOutputPrompt=В папке вывода по умолчанию обнаружены файлы:%n%1%n%nУдалить эту папку вместе со всеми файлами?
-spanish.UninstallRemoveDataPrompt=¿Desea eliminar también los datos de usuario de FrameScale (configuración, historial de tareas, cachés, registros y caché de interfaz)?%n%nElija «No» si planea reinstalar más adelante conservando sus ajustes.
-spanish.UninstallRemoveOutputPrompt=Se encontraron archivos en la carpeta de salida predeterminada:%n%1%n%n¿Desea eliminar también esta carpeta y su contenido?
-german.UninstallRemoveDataPrompt=Möchten Sie auch die Benutzerdaten von FrameScale löschen (Konfiguration, Aufgabenverlauf, Caches, Protokolle und UI-Cache)?%n%nWählen Sie „Nein“, wenn Sie die Anwendung später mit den aktuellen Einstellungen erneut installieren möchten.
-german.UninstallRemoveOutputPrompt=Im Standard-Ausgabeordner wurden Dateien gefunden:%n%1%n%nMöchten Sie diesen Ausgabeordner samt Inhalt ebenfalls löschen?
-french.UninstallRemoveDataPrompt=Souhaitez-vous également supprimer les données utilisateur de FrameScale (configuration, historique des tâches, caches, journaux et cache d’interface) ?%n%nChoisissez « Non » si vous prévoyez de réinstaller l’application en conservant vos paramètres.
-french.UninstallRemoveOutputPrompt=Des fichiers ont été détectés dans le dossier de sortie par défaut :%n%1%n%nSouhaitez-vous également supprimer ce dossier et son contenu ?
+english.UninstallConfirmText=Are you sure you want to completely remove FrameScale and all of its components?
+english.UninstallRemoveDataCheck=Also delete user data (configuration, task history, caches, logs, and UI cache)
+english.UninstallRemoveOutputCheck=Also delete files in the default output folder (%1)
+english.UninstallBtnText=Uninstall
+chinesesimplified.UninstallConfirmText=确定要完全卸载 FrameScale 及其所有组件吗？
+chinesesimplified.UninstallRemoveDataCheck=同时删除用户数据（配置文件、任务记录、缓存、日志及界面缓存）
+chinesesimplified.UninstallRemoveOutputCheck=同时删除默认输出目录中的文件（%1）
+chinesesimplified.UninstallBtnText=卸载
+chinesetraditional.UninstallConfirmText=確定要完全解除安裝 FrameScale 及其所有元件嗎？
+chinesetraditional.UninstallRemoveDataCheck=同時刪除使用者資料（設定檔、工作記錄、快取、日誌及介面快取）
+chinesetraditional.UninstallRemoveOutputCheck=同時刪除預設輸出資料夾中的檔案（%1）
+chinesetraditional.UninstallBtnText=解除安裝
+japanese.UninstallConfirmText=FrameScale とそのすべてのコンポーネントを完全に削除してもよろしいですか？
+japanese.UninstallRemoveDataCheck=ユーザーデータ（設定ファイル、タスク履歴、キャッシュ、ログ、UI キャッシュ）も削除する
+japanese.UninstallRemoveOutputCheck=既定の出力フォルダー内のファイルも削除する（%1）
+japanese.UninstallBtnText=アンインストール
+korean.UninstallConfirmText=FrameScale 및 모든 구성 요소를 완전히 제거하시겠습니까?
+korean.UninstallRemoveDataCheck=사용자 데이터(설정 파일, 작업 기록, 캐시, 로그 및 UI 캐시)도 함께 삭제
+korean.UninstallRemoveOutputCheck=기본 출력 폴더의 파일도 함께 삭제(%1)
+korean.UninstallBtnText=제거
+russian.UninstallConfirmText=Вы действительно хотите полностью удалить FrameScale и все его компоненты?
+russian.UninstallRemoveDataCheck=Также удалить пользовательские данные (конфигурацию, историю задач, кэш, журналы и кэш интерфейса)
+russian.UninstallRemoveOutputCheck=Также удалить файлы в папке вывода по умолчанию (%1)
+russian.UninstallBtnText=Удалить
+spanish.UninstallConfirmText=¿Está seguro de que desea desinstalar completamente FrameScale y todos sus componentes?
+spanish.UninstallRemoveDataCheck=Eliminar también los datos de usuario (configuración, historial de tareas, cachés, registros y caché de interfaz)
+spanish.UninstallRemoveOutputCheck=Eliminar también los archivos de la carpeta de salida predeterminada (%1)
+spanish.UninstallBtnText=Desinstalar
+german.UninstallConfirmText=Möchten Sie FrameScale und alle zugehörigen Komponenten wirklich vollständig entfernen?
+german.UninstallRemoveDataCheck=Benutzerdaten ebenfalls löschen (Konfiguration, Aufgabenverlauf, Caches, Protokolle und UI-Cache)
+german.UninstallRemoveOutputCheck=Dateien im Standard-Ausgabeordner ebenfalls löschen (%1)
+german.UninstallBtnText=Deinstallieren
+french.UninstallConfirmText=Voulez-vous vraiment désinstaller complètement FrameScale et tous ses composants ?
+french.UninstallRemoveDataCheck=Supprimer également les données utilisateur (configuration, historique des tâches, caches, journaux et cache d’interface)
+french.UninstallRemoveOutputCheck=Supprimer également les fichiers du dossier de sortie par défaut (%1)
+french.UninstallBtnText=Désinstaller
 
 [Files]
 ; 打包 --onedir 程序本体；不包含也不覆盖用户配置、data/、output/、logs/
@@ -261,12 +279,138 @@ begin
   end;
 end;
 
+function ShowUninstallConfirmDialog(var RemoveUserData, RemoveOutputDir: Boolean): Boolean;
+var
+  Form: TSetupForm;
+  PromptLabel: TNewStaticText;
+  DataCheck, OutputCheck: TNewCheckBox;
+  UninstallBtn, CancelBtn: TNewButton;
+  AppDir, OutputDir, OutputCheckText: string;
+  HasOutputFiles: Boolean;
+  CurTop: Integer;
+begin
+  Result := False;
+  RemoveUserData := False;
+  RemoveOutputDir := False;
+
+  AppDir := ExpandConstant('{app}');
+  OutputDir := AddBackslash(AppDir) + 'output';
+  HasOutputFiles := DirHasEntries(OutputDir);
+
+  Form := CreateCustomForm(ScaleX(460), ScaleY(200), False, False);
+  try
+    Form.Caption := FmtMessage(SetupMessage(msgUninstallAppFullTitle), ['{#MyAppName}']);
+    Form.Position := poScreenCenter;
+    Form.BorderStyle := bsDialog;
+
+    CurTop := ScaleY(16);
+
+    PromptLabel := TNewStaticText.Create(Form);
+    PromptLabel.Parent := Form;
+    PromptLabel.Left := ScaleX(16);
+    PromptLabel.Top := CurTop;
+    PromptLabel.Width := Form.ClientWidth - ScaleX(32);
+    PromptLabel.WordWrap := True;
+    PromptLabel.AutoSize := True;
+    PromptLabel.Caption := CustomMessage('UninstallConfirmText');
+    CurTop := PromptLabel.Top + PromptLabel.Height + ScaleY(16);
+
+    DataCheck := TNewCheckBox.Create(Form);
+    DataCheck.Parent := Form;
+    DataCheck.Left := ScaleX(16);
+    DataCheck.Top := CurTop;
+    DataCheck.Width := Form.ClientWidth - ScaleX(32);
+    DataCheck.Height := ScaleY(34);
+    DataCheck.Checked := False;
+    DataCheck.Caption := CustomMessage('UninstallRemoveDataCheck');
+    CurTop := DataCheck.Top + DataCheck.Height + ScaleY(8);
+
+    OutputCheck := nil;
+    if HasOutputFiles then
+    begin
+      OutputCheckText := CustomMessage('UninstallRemoveOutputCheck');
+      StringChangeEx(OutputCheckText, '%1', OutputDir, True);
+
+      OutputCheck := TNewCheckBox.Create(Form);
+      OutputCheck.Parent := Form;
+      OutputCheck.Left := ScaleX(16);
+      OutputCheck.Top := CurTop;
+      OutputCheck.Width := Form.ClientWidth - ScaleX(32);
+      OutputCheck.Height := ScaleY(34);
+      OutputCheck.Checked := False;
+      OutputCheck.Caption := OutputCheckText;
+      CurTop := OutputCheck.Top + OutputCheck.Height + ScaleY(8);
+    end;
+
+    CurTop := CurTop + ScaleY(10);
+
+    CancelBtn := TNewButton.Create(Form);
+    CancelBtn.Parent := Form;
+    CancelBtn.Width := ScaleX(88);
+    CancelBtn.Height := ScaleY(26);
+    CancelBtn.Left := Form.ClientWidth - ScaleX(16) - CancelBtn.Width;
+    CancelBtn.Top := CurTop;
+    CancelBtn.Caption := SetupMessage(msgButtonCancel);
+    CancelBtn.ModalResult := mrCancel;
+    CancelBtn.Cancel := True;
+    CancelBtn.Default := True;
+
+    UninstallBtn := TNewButton.Create(Form);
+    UninstallBtn.Parent := Form;
+    UninstallBtn.Width := ScaleX(96);
+    UninstallBtn.Height := ScaleY(26);
+    UninstallBtn.Left := CancelBtn.Left - ScaleX(8) - UninstallBtn.Width;
+    UninstallBtn.Top := CurTop;
+    UninstallBtn.Caption := CustomMessage('UninstallBtnText');
+    UninstallBtn.ModalResult := mrOk;
+
+    Form.ClientHeight := CancelBtn.Top + CancelBtn.Height + ScaleY(16);
+
+    if Form.ShowModal = mrOk then
+    begin
+      RemoveUserData := DataCheck.Checked;
+      if OutputCheck <> nil then
+        RemoveOutputDir := OutputCheck.Checked;
+      Result := True;
+    end;
+  finally
+    Form.Free;
+  end;
+end;
+
+function InitializeUninstall(): Boolean;
+var
+  RemoveUserData, RemoveOutputDir: Boolean;
+  Params: string;
+  ResultCode: Integer;
+begin
+  if UninstallSilent then
+  begin
+    Result := True;
+    Exit;
+  end;
+
+  if not ShowUninstallConfirmDialog(RemoveUserData, RemoveOutputDir) then
+  begin
+    Result := False;
+    Exit;
+  end;
+
+  Params := '/SILENT';
+  if RemoveUserData then
+    Params := Params + ' /REMOVEUSERDATA=1';
+  if RemoveOutputDir then
+    Params := Params + ' /REMOVEOUTPUTDIR=1';
+
+  Exec(ExpandConstant('{uninstallexe}'), Params, ExpandConstant('{tmp}'), SW_SHOW, ewNoWait, ResultCode);
+  Result := False;
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   AppDir, LocalDataDir, DataDir, LogsDir, OutputDir: string;
   ConfigPath, ConfigTmpPath, ConfigBakPath: string;
-  HasUserData, HasOutputFiles: Boolean;
-  OutputPrompt: string;
+  ShouldRemoveData, ShouldRemoveOutput: Boolean;
 begin
   if CurUninstallStep <> usPostUninstall then
     Exit;
@@ -283,34 +427,22 @@ begin
   // 1. 始终清理应用内部更新残留（非用户数据）
   CleanupUpdateLeftovers(AppDir);
 
-  // 2. 非静默卸载时，按需询问是否删除用户数据与非空默认输出目录（默认“否”）
-  if not UninstallSilent then
+  // 2. 按卸载开始时用户勾选的复选框决定是否删除用户数据与默认输出目录
+  ShouldRemoveData := ExpandConstant('{param:REMOVEUSERDATA|0}') = '1';
+  if ShouldRemoveData then
   begin
-    HasUserData := FileExists(ConfigPath) or FileExists(ConfigTmpPath) or FileExists(ConfigBakPath) or
-      DirHasEntries(DataDir) or DirHasEntries(LogsDir) or DirHasEntries(LocalDataDir);
-    if HasUserData then
-    begin
-      if MsgBox(CustomMessage('UninstallRemoveDataPrompt'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
-      begin
-        DeleteFile(ConfigPath);
-        DeleteFile(ConfigTmpPath);
-        DeleteFile(ConfigBakPath);
-        DelTree(DataDir, True, True, True);
-        DelTree(LogsDir, True, True, True);
-        DelTree(LocalDataDir, True, True, True);
-      end;
-    end;
+    DeleteFile(ConfigPath);
+    DeleteFile(ConfigTmpPath);
+    DeleteFile(ConfigBakPath);
+    DelTree(DataDir, True, True, True);
+    DelTree(LogsDir, True, True, True);
+    DelTree(LocalDataDir, True, True, True);
+  end;
 
-    HasOutputFiles := DirHasEntries(OutputDir);
-    if HasOutputFiles then
-    begin
-      OutputPrompt := CustomMessage('UninstallRemoveOutputPrompt');
-      StringChangeEx(OutputPrompt, '%1', OutputDir, True);
-      if MsgBox(OutputPrompt, mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
-      begin
-        DelTree(OutputDir, True, True, True);
-      end;
-    end;
+  ShouldRemoveOutput := ExpandConstant('{param:REMOVEOUTPUTDIR|0}') = '1';
+  if ShouldRemoveOutput then
+  begin
+    DelTree(OutputDir, True, True, True);
   end;
 
   // 3. 始终清理空目录，确保完全卸载时不会残留空文件夹
