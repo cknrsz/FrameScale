@@ -14,7 +14,7 @@
   </p>
 </div>
 
-## Overview
+## ✨ Overview
 
 FrameScale is a local desktop upscaling application that supports AI super-resolution and denoising for videos (MP4 and other common formats) and images.
 
@@ -26,7 +26,7 @@ For anime, dialogue presentations, visual novels, and other videos containing ma
 - **Checkpointing & Source Safety**: Pause, resume, and drag-to-reorder queue items at any time. Automatically saves progress safely and pauses subsequent tasks if disk space runs low. All outputs are saved as new files—original files are never modified or deleted.
 - **Complete Desktop Experience**: Supports integrated/dedicated GPU selection, custom temporary directory, light/dark themes, multi-language UI, sleep prevention, automatic shutdown/sleep after all tasks complete, and in-app update checks.
 
-## Screenshots
+## 🖼️ Screenshots
 
 <p align="center">
   <img src="./docs/images/main_window_en.png" width="800" alt="Processing Queue Main Window" />
@@ -40,7 +40,7 @@ For anime, dialogue presentations, visual novels, and other videos containing ma
   <em>Frame Review Workbench: Preview the difference curve along the timeline, compare reference frames, and batch-annotate. Higher curves indicate greater frame changes.</em>
 </p>
 
-## Installation
+## 📦 Installation
 
 ### Windows Installer (Recommended)
 
@@ -78,7 +78,7 @@ To build the full release installer (requires Inno Setup 6):
 
 </details>
 
-## Usage
+## 🚀 Usage
 
 ### 1. Add Files
 
@@ -113,11 +113,11 @@ When a task status changes to **Needs Review**, click **Review** to open the Fra
 - While tasks are running, you can pause, resume, or drag-to-reorder the queue at any time. In **Settings**, you can also switch GPUs, customize the temporary directory, enable sleep prevention, or configure post-completion system actions.
 - When finished, click **Open output folder** on the right side of the task to view the output file. Original files are never modified or deleted.
 
-## Feedback
+## 💬 Feedback
 
 If you encounter a bug or have a feature request, please submit it on [GitHub Issues](https://github.com/cknrsz/FrameScale/issues).
 
-## Acknowledgments & License
+## 📜 Acknowledgments & License
 
 This project's own source code is open-sourced under the [MIT License](./LICENSE).
 
