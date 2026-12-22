@@ -68,6 +68,10 @@ _DESKTOP_FALLBACK_MESSAGES: dict[str, str] = {
     "desktop.error.startup_failed_title": "FrameScale 启动失败",
     "desktop.error.startup_failed_detail": "桌面端启动失败：{error}",
     "desktop.error.log_file_line": "日志文件：{path}",
+    "desktop.error.webview2_missing_title": "FrameScale 缺少运行环境",
+    "desktop.error.webview2_missing_body": "未检测到可用的 Microsoft Edge WebView2 运行时，FrameScale 无法正常显示界面。\n\n常见于精简版 Windows、Windows 10 LTSC、Windows 沙盒或组件损坏的环境。请安装或修复 WebView2 运行时后重新启动 FrameScale。\n\n官方下载地址：{url}",
+    "desktop.error.webview2_init_failed_detail": "检测详情：{detail}",
+    "desktop.error.webview2_open_download_prompt": "是否立即在浏览器中打开微软 WebView2 官方下载页面？",
     "desktop.update.preparing": "正在准备更新…",
     "desktop.update.applying": "正在应用更新…",
     "desktop.update.launching": "正在启动新版本…",
@@ -1847,6 +1851,206 @@ def _show_error_dialog(title: str, message: str) -> None:
             pass
 
 
+WEBVIEW2_DOWNLOAD_URL = "https://developer.microsoft.com/en-us/microsoft-edge/webview2/"
+_WEBVIEW2_MIN_VERSION = (86, 0, 622, 0)
+_NET_FRAMEWORK_MIN_RELEASE = 394802  # .NET Framework 4.6.2
+_WEBVIEW2_CLIENT_GUIDS: tuple[str, ...] = (
+    "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",  # Runtime
+    "{2CD8A007-E189-409D-A2C8-9AF4EF3C72AA}",  # Beta
+    "{0D50BFEC-CD6A-4F9A-964C-C7416E3ACB10}",  # Dev
+    "{65C35B14-6C1D-4122-AC46-7148CC9D6497}",  # Canary
+)
+_MB_YESNO = 0x04
+_MB_ICONERROR = 0x10
+_IDYES = 6
+
+
+def _parse_version_tuple(raw: str | None) -> tuple[int, int, int, int] | None:
+    """将形如 '130.0.2849.80' 的版本号解析为 4 元整数元组；非法返回 None。"""
+    text = str(raw or "").strip()
+    if not text:
+        return None
+    parts = text.split(".")
+    nums: list[int] = []
+    for part in parts[:4]:
+        if not part.isdigit():
+            return None
+        nums.append(int(part))
+    if not nums:
+        return None
+    while len(nums) < 4:
+        nums.append(0)
+    return (nums[0], nums[1], nums[2], nums[3])
+
+
+def _detect_windows_webview2_runtime() -> dict[str, Any]:
+    """启动前检测 Windows 上是否存在可用的 Microsoft Edge WebView2 Runtime。"""
+    if os.name != "nt":
+        return {"ok": True, "reason": "non_windows", "version": None}
+
+    custom_runtime = os.environ.get("WEBVIEW2_RUNTIME_PATH", "").strip()
+    if custom_runtime and Path(custom_runtime).exists():
+        return {"ok": True, "reason": "custom_runtime_path", "version": None}
+
+    try:
+        import platform
+        import winreg
+    except ImportError:
+        return {"ok": True, "reason": "winreg_unavailable", "version": None}
+
+    # 1. .NET Framework 4.6.2+ 是 WebView2 WinForms 互操作的先决条件。
+    try:
+        with winreg.OpenKey(
+            winreg.HKEY_LOCAL_MACHINE,
+            r"SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full",
+        ) as net_key:
+            release, _ = winreg.QueryValueEx(net_key, "Release")
+            if int(release) < _NET_FRAMEWORK_MIN_RELEASE:
+                return {"ok": False, "reason": "missing_dotnet", "version": None}
+    except OSError:
+        return {"ok": False, "reason": "missing_dotnet", "version": None}
+    except Exception:
+        return {"ok": False, "reason": "missing_dotnet", "version": None}
+
+    # 2. 检索 HKCU / HKLM（含 WOW6432Node）下的官方 WebView2 客户端版本号。
+    is_x86 = platform.machine().lower() in ("x86", "i386", "i686")
+    for guid in _WEBVIEW2_CLIENT_GUIDS:
+        candidates: list[tuple[Any, str]] = [
+            (winreg.HKEY_CURRENT_USER, rf"SOFTWARE\Microsoft\EdgeUpdate\Clients\{guid}"),
+        ]
+        if is_x86:
+            candidates.append((winreg.HKEY_LOCAL_MACHINE, rf"SOFTWARE\Microsoft\EdgeUpdate\Clients\{guid}"))
+        else:
+            candidates.append((winreg.HKEY_LOCAL_MACHINE, rf"SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{guid}"))
+            candidates.append((winreg.HKEY_LOCAL_MACHINE, rf"SOFTWARE\Microsoft\EdgeUpdate\Clients\{guid}"))
+        for hive, subkey in candidates:
+            try:
+                with winreg.OpenKey(hive, subkey) as key:
+                    build, _ = winreg.QueryValueEx(key, "pv")
+            except OSError:
+                continue
+            parsed = _parse_version_tuple(str(build))
+            if parsed is not None and parsed >= _WEBVIEW2_MIN_VERSION:
+                return {"ok": True, "reason": "ok", "version": str(build).strip()}
+
+    return {"ok": False, "reason": "missing_runtime", "version": None}
+
+
+def _is_webview2_init_error_record(record: logging.LogRecord) -> bool:
+    """识别 pywebview 发出的 WebView2 初始化失败日志。"""
+    if record.name != "pywebview":
+        return False
+    try:
+        msg = record.getMessage()
+    except Exception:
+        return False
+    return "webview2 initialization failed" in msg.lower()
+
+
+def _extract_webview2_error_summary(message: str, *, max_len: int = 240) -> str:
+    """从 pywebview 异常日志中提取首行可读摘要，避免把完整堆栈塞进提示框。"""
+    lines = [line.strip() for line in str(message or "").splitlines() if line.strip()]
+    summary = ""
+    for line in lines:
+        if "webview2 initialization failed" in line.lower():
+            continue
+        if line.startswith("at ") or line.startswith("---"):
+            continue
+        summary = line
+        break
+    if not summary and lines:
+        summary = lines[0]
+    if " --->" in summary:
+        summary = summary.split(" --->", 1)[0].strip()
+    if len(summary) > max_len:
+        summary = summary[: max_len - 1].rstrip() + "…"
+    return summary
+
+
+class _WebView2ErrorLogWatcher(logging.Handler):
+    """在 webview.start() 期间监听 pywebview 日志，第一时间捕获 WebView2 初始化失败。"""
+
+    def __init__(self, on_failure) -> None:
+        super().__init__(level=logging.ERROR)
+        self._on_failure = on_failure
+        self._lock = threading.Lock()
+        self._triggered = False
+        self._thread: threading.Thread | None = None
+
+    @property
+    def triggered(self) -> bool:
+        with self._lock:
+            return self._triggered
+
+    def emit(self, record: logging.LogRecord) -> None:
+        if not _is_webview2_init_error_record(record):
+            return
+        with self._lock:
+            if self._triggered:
+                return
+            self._triggered = True
+        detail = _extract_webview2_error_summary(record.getMessage())
+
+        def _dispatch() -> None:
+            try:
+                self._on_failure(detail)
+            except Exception as exc:
+                LOG.debug("处理 WebView2 初始化失败回调异常：%s", exc)
+
+        # 不在日志锁或 WinForms STA 线程内同步弹 MessageBoxW，改为独立守护线程派发。
+        thread = threading.Thread(
+            target=_dispatch,
+            daemon=True,
+            name="framescale-webview2-error-dialog",
+        )
+        self._thread = thread
+        thread.start()
+
+
+def _show_webview2_missing_dialog(
+    lang: str | None,
+    *,
+    reason: str | None = None,
+    error_detail: str | None = None,
+    log_path: Path | None = None,
+) -> bool:
+    """弹出友好的 WebView2 缺失/初始化失败提示框，并询问是否打开官方下载页面。"""
+    _splash_close()
+    title = t_desktop("desktop.error.webview2_missing_title", lang)
+    parts = [
+        t_desktop("desktop.error.webview2_missing_body", lang, url=WEBVIEW2_DOWNLOAD_URL),
+    ]
+    detail_text = str(error_detail or "").strip()
+    if not detail_text and reason == "missing_dotnet":
+        detail_text = ".NET Framework 4.6.2+ missing"
+    elif not detail_text and reason == "missing_runtime":
+        detail_text = "Microsoft Edge WebView2 Runtime not found"
+    if detail_text:
+        parts.append(t_desktop("desktop.error.webview2_init_failed_detail", lang, detail=detail_text))
+    if log_path is not None:
+        parts.append(t_desktop("desktop.error.log_file_line", lang, path=log_path))
+    parts.append(t_desktop("desktop.error.webview2_open_download_prompt", lang))
+    message = "\n\n".join(parts)
+
+    if os.name != "nt":
+        return False
+    try:
+        choice = ctypes.windll.user32.MessageBoxW(
+            0,
+            str(message),
+            str(title),
+            _MB_YESNO | _MB_ICONERROR,
+        )
+        if int(choice) == _IDYES:
+            import webbrowser
+
+            webbrowser.open(WEBVIEW2_DOWNLOAD_URL)
+            return True
+    except Exception as exc:
+        LOG.debug("弹出 WebView2 缺失提示框失败：%s", exc)
+    return False
+
+
 def run_self_test(
     report_path: Path | None = None,
     progress_path: Path | None = None,
@@ -2320,6 +2524,7 @@ def _bind_main_window_lifecycle(
     *,
     splash: SplashScreenController | None = None,
     ready_event: threading.Event | None = None,
+    abort_event: threading.Event | None = None,
     ui_ready_fallback_s: float = SPLASH_UI_READY_FALLBACK_S,
 ):
     """绑定主窗口事件；等待前端 ui_ready 后再原子切屏（保留 loaded 超时兜底防卡死）。"""
@@ -2343,6 +2548,8 @@ def _bind_main_window_lifecycle(
 
     def reveal(reason: str, metrics: dict[str, Any] | None = None) -> bool:
         _cancel_fallback_timer()
+        if reason != "closed" and abort_event is not None and abort_event.is_set():
+            return False
         return reveal_raw(reason, metrics)
 
     bridge.attach_ui_ready_handler(lambda metrics=None: reveal("ui_ready", metrics))
@@ -2463,6 +2670,15 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as exc:
             LOG.debug("清理更新残留文件失败（已忽略）：%s", exc)
         trace.mark("entry", "入口启动", at=entry_at)
+
+        if os.name == "nt":
+            wv2_status = _detect_windows_webview2_runtime()
+            if not wv2_status.get("ok"):
+                reason = str(wv2_status.get("reason") or "missing_runtime")
+                LOG.error("启动前未检测到可用的 Microsoft Edge WebView2 运行时（reason=%s）", reason)
+                _show_webview2_missing_dialog(lang, reason=reason, log_path=log_path)
+                return 1
+
         _splash_update_text(t_desktop("desktop.splash.initial", lang), stage=0)
 
         host = "127.0.0.1"
@@ -2528,11 +2744,13 @@ def main(argv: list[str] | None = None) -> int:
             window_kwargs["x"], window_kwargs["y"] = centered_pos
         window = webview.create_window("FrameScale", **window_kwargs)
         bridge.attach_window(window)
+        webview2_failed = threading.Event()
         reveal_window = _bind_main_window_lifecycle(
             window,
             bridge,
             trace,
             ready_event=window_ready,
+            abort_event=webview2_failed,
         )
 
         runtime = bootstrap.wait(timeout=30.0)
@@ -2552,12 +2770,29 @@ def main(argv: list[str] | None = None) -> int:
             start_kwargs["private_mode"] = False
             start_kwargs["storage_path"] = str(storage_path)
 
+        def _handle_webview2_init_failed(detail: str) -> None:
+            webview2_failed.set()
+            window_ready.set()
+            LOG.error("WebView2 初始化失败，已中止等待并向用户提示：%s", detail)
+            _splash_close()
+            _show_webview2_missing_dialog(lang, error_detail=detail, log_path=log_path)
+            destroy_fn = getattr(window, "destroy", None)
+            if callable(destroy_fn):
+                try:
+                    destroy_fn()
+                except Exception as exc:
+                    LOG.debug("关闭失败主窗口异常：%s", exc)
+
+        pywebview_logger = logging.getLogger("pywebview")
+        wv2_watcher = _WebView2ErrorLogWatcher(_handle_webview2_init_failed)
+        pywebview_logger.addHandler(wv2_watcher)
         try:
             webview.start(**start_kwargs)
         finally:
+            pywebview_logger.removeHandler(wv2_watcher)
             window_ready.set()
             _splash_close()
-        return 0
+        return 1 if webview2_failed.is_set() else 0
     except Exception as exc:
         LOG.exception("桌面端启动异常：%s", exc)
         _splash_close()

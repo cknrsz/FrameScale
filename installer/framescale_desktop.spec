@@ -433,6 +433,12 @@ if _sys.platform == "win32":
         ],
     )
 
+_win_manifest = None
+if _sys.platform == "win32":
+    _manifest_path = _REPO_ROOT / "installer" / "framescale.manifest"
+    if _manifest_path.is_file():
+        _win_manifest = str(_manifest_path)
+
 exe = EXE(
     pyz,
     a.scripts,
@@ -445,6 +451,7 @@ exe = EXE(
     name="FrameScale",
     icon=str(_REPO_ROOT / "assets" / "icon.ico"),
     version=_win_version_info,
+    manifest=_win_manifest,
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

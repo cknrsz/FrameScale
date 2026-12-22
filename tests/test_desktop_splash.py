@@ -781,3 +781,320 @@ def test_splash_shadow_runtime_geometry_zorder_and_destroy_on_win32():
                 root.destroy()
             except Exception:
                 pass
+
+
+def test_windows_manifest_enables_dpi_aware_and_wired_in_spec():
+    import xml.etree.ElementTree as ET
+
+    repo_root = Path(__file__).resolve().parent.parent
+    manifest_path = repo_root / "installer" / "framescale.manifest"
+    assert manifest_path.is_file()
+
+    tree = ET.parse(manifest_path)
+    root = tree.getroot()
+    texts_by_local_tag: dict[str, list[str]] = {}
+    for elem in root.iter():
+        local = elem.tag.rsplit("}", 1)[-1]
+        texts_by_local_tag.setdefault(local, []).append((elem.text or "").strip())
+
+    assert "true" in texts_by_local_tag.get("dpiAware", [])
+    assert "true" in texts_by_local_tag.get("longPathAware", [])
+    raw_xml = manifest_path.read_text(encoding="utf-8")
+    assert "Microsoft.Windows.Common-Controls" in raw_xml
+    assert 'level="asInvoker"' in raw_xml
+
+    spec_text = (repo_root / "installer" / "framescale_desktop.spec").read_text(encoding="utf-8")
+    tail = spec_text.split("datas = ", 1)[1]
+    assert 'framescale.manifest' in tail
+    assert "manifest=_win_manifest" in tail
+
+
+def test_detect_windows_webview2_runtime_cases(monkeypatch, tmp_path):
+    import sys
+
+    fake_os = types.SimpleNamespace(name="nt", environ={})
+    monkeypatch.setattr(desktop, "os", fake_os)
+
+    class _FakeKey:
+        def __init__(self, data):
+            self._data = data
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_exc):
+            return False
+
+    def _make_winreg(entries: dict[tuple[str, str], dict[str, object]]):
+        mod = types.ModuleType("winreg")
+        mod.HKEY_LOCAL_MACHINE = "HKLM"
+        mod.HKEY_CURRENT_USER = "HKCU"
+
+        def _open_key(hive, subkey):
+            if (hive, subkey) not in entries:
+                raise OSError(2, "not found")
+            return _FakeKey(entries[(hive, subkey)])
+
+        def _query_value_ex(key, name):
+            if name not in key._data:
+                raise OSError(2, "value not found")
+            return key._data[name], 1
+
+        mod.OpenKey = _open_key
+        mod.QueryValueEx = _query_value_ex
+        return mod
+
+    net_subkey = r"SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full"
+    rt_guid = desktop._WEBVIEW2_CLIENT_GUIDS[0]
+    rt_hkcu = rf"SOFTWARE\Microsoft\EdgeUpdate\Clients\{rt_guid}"
+
+    # 1. 自定义运行时路径存在
+    custom_dir = tmp_path / "wv2"
+    custom_dir.mkdir()
+    fake_os.environ = {"WEBVIEW2_RUNTIME_PATH": str(custom_dir)}
+    res = desktop._detect_windows_webview2_runtime()
+    assert res["ok"] is True and res["reason"] == "custom_runtime_path"
+    fake_os.environ = {}
+
+    # 2. 缺少 .NET Framework 4.6.2
+    monkeypatch.setitem(sys.modules, "winreg", _make_winreg({("HKLM", net_subkey): {"Release": 379893}}))
+    res = desktop._detect_windows_webview2_runtime()
+    assert res == {"ok": False, "reason": "missing_dotnet", "version": None}
+
+    # 3. 仅有 .NET 但缺少 WebView2
+    monkeypatch.setitem(sys.modules, "winreg", _make_winreg({("HKLM", net_subkey): {"Release": 533320}}))
+    res = desktop._detect_windows_webview2_runtime()
+    assert res == {"ok": False, "reason": "missing_runtime", "version": None}
+
+    # 4. 版本过旧
+    monkeypatch.setitem(
+        sys.modules,
+        "winreg",
+        _make_winreg(
+            {
+                ("HKLM", net_subkey): {"Release": 533320},
+                ("HKCU", rt_hkcu): {"pv": "85.0.500.0"},
+            }
+        ),
+    )
+    res = desktop._detect_windows_webview2_runtime()
+    assert res == {"ok": False, "reason": "missing_runtime", "version": None}
+
+    # 5. 正常安装版本
+    monkeypatch.setitem(
+        sys.modules,
+        "winreg",
+        _make_winreg(
+            {
+                ("HKLM", net_subkey): {"Release": 533320},
+                ("HKCU", rt_hkcu): {"pv": "131.0.2903.86"},
+            }
+        ),
+    )
+    res = desktop._detect_windows_webview2_runtime()
+    assert res == {"ok": True, "reason": "ok", "version": "131.0.2903.86"}
+
+
+def test_webview2_error_log_watcher_extracts_summary_and_triggers_once():
+    import logging
+
+    hits: list[str] = []
+    done = threading.Event()
+
+    def _on_fail(detail: str) -> None:
+        hits.append(detail)
+        done.set()
+
+    watcher = desktop._WebView2ErrorLogWatcher(_on_fail)
+    sandbox_msg = (
+        "WebView2 initialization failed with exception:\n"
+        " Couldn't find a compatible Webview2 Runtime installation to host WebViews. "
+        "---> System.IO.FileNotFoundException: 无法解析包依赖项条件。\n"
+        "   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.<CreateAsync>d__102.MoveNext()"
+    )
+    # 无关日志不应触发
+    other = logging.LogRecord("pywebview", logging.ERROR, __file__, 1, "unrelated error", (), None)
+    watcher.emit(other)
+    assert watcher.triggered is False
+
+    rec1 = logging.LogRecord("pywebview", logging.ERROR, __file__, 1, sandbox_msg, (), None)
+    rec2 = logging.LogRecord("pywebview", logging.ERROR, __file__, 1, sandbox_msg, (), None)
+    watcher.emit(rec1)
+    watcher.emit(rec2)
+    assert done.wait(timeout=2.0)
+    assert len(hits) == 1
+    assert hits[0] == "Couldn't find a compatible Webview2 Runtime installation to host WebViews."
+
+
+def test_show_webview2_missing_dialog_opens_download_url_on_yes(monkeypatch):
+    import webbrowser
+
+    fake_splash = _FakeSplashController()
+    monkeypatch.setattr(desktop, "_SPLASH", fake_splash)
+    monkeypatch.setattr(desktop, "os", types.SimpleNamespace(name="nt"))
+    captured: dict[str, object] = {}
+
+    class _FakeUser32:
+        @staticmethod
+        def MessageBoxW(_hwnd, message, title, flags):
+            captured["title"] = title
+            captured["message"] = message
+            captured["flags"] = flags
+            return desktop._IDYES
+
+    monkeypatch.setattr(
+        desktop,
+        "ctypes",
+        types.SimpleNamespace(windll=types.SimpleNamespace(user32=_FakeUser32())),
+    )
+    opened: list[str] = []
+    monkeypatch.setattr(webbrowser, "open", lambda url: opened.append(url))
+
+    assert desktop._show_webview2_missing_dialog("zh-CN", reason="missing_runtime") is True
+    assert fake_splash.closed is True
+    assert captured["flags"] == (desktop._MB_YESNO | desktop._MB_ICONERROR)
+    assert desktop.WEBVIEW2_DOWNLOAD_URL in str(captured["message"])
+    assert opened == [desktop.WEBVIEW2_DOWNLOAD_URL]
+
+
+def test_main_exits_early_when_webview2_preflight_fails(monkeypatch, tmp_path):
+    fake_splash = _FakeSplashController()
+    monkeypatch.setattr(desktop, "_SPLASH", fake_splash)
+    monkeypatch.setattr(desktop, "_configure_logging", lambda _cfg: tmp_path / "app.log")
+    monkeypatch.setattr(
+        desktop.config,
+        "load_app_config",
+        lambda _path: config.AppConfig(data_dir=str(tmp_path / "data"), output_dir=str(tmp_path / "output")),
+    )
+    monkeypatch.setattr(desktop, "os", types.SimpleNamespace(name="nt", environ=dict(desktop.os.environ)))
+    monkeypatch.setattr(
+        desktop,
+        "_detect_windows_webview2_runtime",
+        lambda: {"ok": False, "reason": "missing_runtime", "version": None},
+    )
+    dialogs: list[dict[str, object]] = []
+    monkeypatch.setattr(
+        desktop,
+        "_show_webview2_missing_dialog",
+        lambda lang, **kw: (dialogs.append({"lang": lang, **kw}), False)[1],
+    )
+    bootstrap_started: list[bool] = []
+    monkeypatch.setattr(
+        desktop,
+        "_ServiceBootstrap",
+        lambda **_kw: bootstrap_started.append(True),
+    )
+
+    assert desktop.main([]) == 1
+    assert fake_splash.closed is True
+    assert bootstrap_started == []
+    assert len(dialogs) == 1
+    assert dialogs[0]["reason"] == "missing_runtime"
+
+
+def test_main_intercepts_webview2_init_failure_without_showing_blank_window(monkeypatch, tmp_path):
+    import logging
+
+    fake_splash = _FakeSplashController()
+    monkeypatch.setattr(desktop, "_SPLASH", fake_splash)
+    monkeypatch.setattr(desktop, "find_free_port", lambda _host: 43211)
+    monkeypatch.setattr(desktop, "_configure_logging", lambda _cfg: tmp_path / "app.log")
+    monkeypatch.setattr(
+        desktop,
+        "_detect_windows_webview2_runtime",
+        lambda: {"ok": True, "reason": "ok", "version": "131.0.0.0"},
+    )
+    monkeypatch.setattr(
+        desktop.config,
+        "load_app_config",
+        lambda _path: config.AppConfig(data_dir=str(tmp_path / "data"), output_dir=str(tmp_path / "output")),
+    )
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "localappdata"))
+    monkeypatch.setattr(desktop, "_start_splash_watchdog", lambda _ready, **_kw: None)
+
+    dialogs: list[dict[str, object]] = []
+    monkeypatch.setattr(
+        desktop,
+        "_show_webview2_missing_dialog",
+        lambda lang, **kw: (dialogs.append({"lang": lang, **kw}), False)[1],
+    )
+
+    class _FakeRuntime:
+        def __init__(self) -> None:
+            self.service = types.SimpleNamespace(has_active_tasks=lambda: False)
+            self.shutdown_calls = 0
+
+        def request_stop(self) -> None:
+            pass
+
+        def shutdown(self, *, timeout: float = 6.0) -> None:
+            self.shutdown_calls += 1
+
+    runtime = _FakeRuntime()
+
+    class _FakeBootstrap:
+        def __init__(self, **_kw) -> None:
+            pass
+
+        def start(self) -> None:
+            pass
+
+        def wait(self, *, timeout: float = 30.0):
+            return runtime
+
+        def cancel(self) -> None:
+            pass
+
+    monkeypatch.setattr(desktop, "_ServiceBootstrap", _FakeBootstrap)
+
+    destroyed = threading.Event()
+
+    class _DestroyableFakeWindow(_FakeWindow):
+        def destroy(self) -> None:
+            destroyed.set()
+
+    window = _DestroyableFakeWindow(event_log=fake_splash.events)
+    fake_webview = types.ModuleType("webview")
+    fake_webview.settings = {}
+    fake_webview.create_window = lambda *_args, **_kwargs: window
+
+    def _start(**_kwargs) -> None:
+        logging.getLogger("pywebview").error(
+            "WebView2 initialization failed with exception:\n"
+            " Couldn't find a compatible Webview2 Runtime installation to host WebViews."
+        )
+        assert destroyed.wait(timeout=2.0)
+
+    fake_webview.start = _start
+    monkeypatch.setitem(sys.modules, "webview", fake_webview)
+
+    pywebview_logger = logging.getLogger("pywebview")
+    handlers_before = list(pywebview_logger.handlers)
+    assert desktop.main([]) == 1
+    assert list(pywebview_logger.handlers) == handlers_before
+    assert window.show_calls == 0
+    assert fake_splash.closed is True
+    assert runtime.shutdown_calls == 1
+    assert len(dialogs) == 1
+    assert "Couldn't find a compatible Webview2 Runtime" in str(dialogs[0]["error_detail"])
+
+
+def test_all_locales_contain_webview2_error_keys():
+    import json
+
+    repo_root = Path(__file__).resolve().parent.parent
+    locales_dir = repo_root / "frontend" / "locales"
+    required = (
+        "desktop.error.webview2_missing_title",
+        "desktop.error.webview2_missing_body",
+        "desktop.error.webview2_init_failed_detail",
+        "desktop.error.webview2_open_download_prompt",
+    )
+    locale_files = sorted(locales_dir.glob("*.json"))
+    assert len(locale_files) == 9
+    for path in locale_files:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for key in required:
+            assert key in data and isinstance(data[key], str) and data[key].strip(), f"{path.name} missing {key}"
+        assert "{url}" in data["desktop.error.webview2_missing_body"], path.name
+        assert "{detail}" in data["desktop.error.webview2_init_failed_detail"], path.name
