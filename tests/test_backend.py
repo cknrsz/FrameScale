@@ -7,14 +7,14 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-import backend
-import config
-import media
-import run as run_cli
-from api import create_app
-from backend import DeviceSelectionError, UpscaleBackend, Video2XBackend
-from common import EnvironmentError
-from service import FrameScaleService
+from framescale import backend
+from framescale import config
+from framescale import media
+from framescale import run as run_cli
+from framescale.api import create_app
+from framescale.backend import DeviceSelectionError, UpscaleBackend, Video2XBackend
+from framescale.common import EnvironmentError
+from framescale.service import FrameScaleService
 
 CLEAN_SUMMARY = """
 [2026-12-18 16:06:02] [info] Video2X version 6.4.0

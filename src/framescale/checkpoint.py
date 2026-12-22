@@ -9,9 +9,9 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any, Sequence
 
-import fmp4
-import media
-from common import (
+from framescale import fmp4
+from framescale import media
+from framescale.common import (
     DEFAULT_DISK_SAFETY_FLOOR_BYTES,
     LOG,
     DiskSpaceError,

@@ -9,15 +9,15 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-import analyzer
-import config
-import media
-import reuse
-from api import create_app
-from backend import MockUpscaleBackend
-from common import PausedError, atomic_record, command, fast_file_hash, load_record
-from service import FrameScaleService
-from storage import LocalStorage
+from framescale import analyzer
+from framescale import config
+from framescale import media
+from framescale import reuse
+from framescale.api import create_app
+from framescale.backend import MockUpscaleBackend
+from framescale.common import PausedError, atomic_record, command, fast_file_hash, load_record
+from framescale.service import FrameScaleService
+from framescale.storage import LocalStorage
 
 
 def _make_varied_video(

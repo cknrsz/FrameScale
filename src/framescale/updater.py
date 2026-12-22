@@ -31,8 +31,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Literal
 
-import config
-import version
+from framescale import config
+from framescale import version
 
 LOG = logging.getLogger("framescale.updater")
 

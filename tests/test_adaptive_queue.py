@@ -7,16 +7,16 @@ from pathlib import Path
 
 import pytest
 
-import checkpoint
-import common
-import config
-import direct_pipeline
-import media
-import pipeline
-import reuse
-import storage
-from backend import MockUpscaleBackend
-from common import PausedError, fast_file_hash
+from framescale import checkpoint
+from framescale import common
+from framescale import config
+from framescale import direct_pipeline
+from framescale import media
+from framescale import pipeline
+from framescale import reuse
+from framescale import storage
+from framescale.backend import MockUpscaleBackend
+from framescale.common import PausedError, fast_file_hash
 
 
 def _make_dynamic_video(

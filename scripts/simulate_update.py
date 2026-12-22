@@ -38,12 +38,13 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+SRC_ROOT = REPO_ROOT / "src"
+if str(SRC_ROOT) not in sys.path:
+    sys.path.insert(0, str(SRC_ROOT))
 
-import config
-import updater
-import version
+from framescale import config
+from framescale import updater
+from framescale import version
 
 DEFAULT_EXE_PATH = (
     REPO_ROOT / "dist" / "FrameScale" / "FrameScale.exe"

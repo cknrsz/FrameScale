@@ -1,8 +1,6 @@
-# Colab runtime data
-/input/*
-!/input/.gitkeep
-/output/*
-!/output/.gitkeep
+# Runtime directories
+/input/
+/output/
 /weights/
 /checkpoints/
 /logs/

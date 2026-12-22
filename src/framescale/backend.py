@@ -20,9 +20,9 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any, Callable
 
-import config
-import media
-from common import (
+from framescale import config
+from framescale import media
+from framescale.common import (
     LOG,
     SUBPROCESS_FLAGS,
     CancelledError,

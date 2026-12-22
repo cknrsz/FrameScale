@@ -9,14 +9,19 @@ import shutil
 import sys
 from pathlib import Path
 
-import config
-import direct_pipeline
-import media
-import pipeline
-import reuse
-from backend import Video2XBackend, build_model_groups, discover_models, safe_query_nvidia_gpus
-from common import LOG, MediaError, command, load_record, normalize_local_path
-from storage import writer_lock
+if __package__ in (None, ""):
+    _src_root = str(Path(__file__).resolve().parent.parent)
+    if _src_root not in sys.path:
+        sys.path.insert(0, _src_root)
+
+from framescale import config
+from framescale import direct_pipeline
+from framescale import media
+from framescale import pipeline
+from framescale import reuse
+from framescale.backend import Video2XBackend, build_model_groups, discover_models, safe_query_nvidia_gpus
+from framescale.common import LOG, MediaError, command, load_record, normalize_local_path
+from framescale.storage import writer_lock
 
 
 def build_parser() -> argparse.ArgumentParser:

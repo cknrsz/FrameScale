@@ -10,14 +10,14 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-import analyzer
-import config
-import media
-import pipeline
-from api import create_app
-from backend import MockUpscaleBackend
-from common import PausedError, command
-from service import FrameScaleService
+from framescale import analyzer
+from framescale import config
+from framescale import media
+from framescale import pipeline
+from framescale.api import create_app
+from framescale.backend import MockUpscaleBackend
+from framescale.common import PausedError, command
+from framescale.service import FrameScaleService
 
 
 def _make_video(
@@ -94,7 +94,7 @@ def test_dynamic_exec_queue_picks_reordered_order(tmp_path: Path, monkeypatch):
         ).json()["added"]
         vid_a, vid_b, vid_c = [item["video_id"] for item in added]
 
-        import direct_pipeline
+        from framescale import direct_pipeline
 
         orig_exec = direct_pipeline.execute_direct
         a_entered = threading.Event()
@@ -399,7 +399,7 @@ def test_cross_queue_reorder_does_not_interrupt_running_tasks(tmp_path: Path, mo
         with svc._lock:
             svc._entries[v_paused]["status"] = "paused"
 
-        import direct_pipeline
+        from framescale import direct_pipeline
 
         orig_exec = direct_pipeline.execute_direct
         gpu_entered = threading.Event()
@@ -473,7 +473,7 @@ def test_reorder_pins_completed_preserves_concurrent_and_priority_over_preempt(t
         assert rr.json()["video_ids"] == [v_done, v_b, v_a, v_new]
 
         # 2. 让位保存断点期间触发用户暂停 -> 最终应停在 paused，而不是退回 queued_exec
-        import direct_pipeline
+        from framescale import direct_pipeline
 
         a_entered = threading.Event()
         a_allow_exit = threading.Event()

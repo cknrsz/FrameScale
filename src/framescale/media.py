@@ -21,8 +21,8 @@ from typing import Any, Callable, Iterator
 
 import numpy as np
 
-import config
-from common import (
+from framescale import config
+from framescale.common import (
     DEFAULT_DISK_SAFETY_FLOOR_BYTES,
     LOG,
     SUBPROCESS_FLAGS,

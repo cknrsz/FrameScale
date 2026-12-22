@@ -13,15 +13,16 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+SRC_ROOT = REPO_ROOT / "src"
+if str(SRC_ROOT) not in sys.path:
+    sys.path.insert(0, str(SRC_ROOT))
 
-import config  # noqa: E402
-import media  # noqa: E402
-from api import create_app  # noqa: E402
-from backend import create_backend  # noqa: E402
-from common import command  # noqa: E402
-from service import FrameScaleService  # noqa: E402
+from framescale import config  # noqa: E402
+from framescale import media  # noqa: E402
+from framescale.api import create_app  # noqa: E402
+from framescale.backend import create_backend  # noqa: E402
+from framescale.common import command  # noqa: E402
+from framescale.service import FrameScaleService  # noqa: E402
 
 
 def generate_test_video(target: Path, cfg: config.AppConfig) -> Path:

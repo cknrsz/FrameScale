@@ -5,7 +5,7 @@ import hashlib
 import struct
 from dataclasses import dataclass
 
-from common import MediaError
+from framescale.common import MediaError
 
 
 @dataclass(frozen=True)

@@ -8,8 +8,8 @@ from pathlib import Path
 
 from PIL import Image
 
-import config
-import desktop
+from framescale import config
+from framescale import desktop
 
 
 class _FakeSplashModule:
@@ -401,11 +401,11 @@ def test_splash_asset_and_pyinstaller_spec_configuration():
             for x in range(88, 390):
                 assert rgb.getpixel((x, y)) == (13, 18, 26)
 
-    spec_text = (repo_root / "framescale_desktop.spec").read_text(encoding="utf-8")
+    spec_text = (repo_root / "installer" / "framescale_desktop.spec").read_text(encoding="utf-8")
     for token in (
         "class NaturalLanguageSplash(Splash):",
         "NaturalLanguageSplash(",
-        "assets/splash.png",
+        '"assets" / "splash.png"',
         "Microsoft YaHei UI",
         "text_pos=(88, 80)",
         "text_size=-12",
@@ -458,9 +458,9 @@ def test_app_icons_are_unified_across_svg_ico_frontend_and_spec():
     assert "M13 35V18C13 15.24 15.24 13 18 13H35" in index_html
     assert "M36 32H44V40" in index_html
 
-    spec_text = (repo_root / "framescale_desktop.spec").read_text(encoding="utf-8")
-    assert 'icon="assets/icon.ico"' in spec_text
-    assert '("assets/icon.ico", "assets")' in spec_text
+    spec_text = (repo_root / "installer" / "framescale_desktop.spec").read_text(encoding="utf-8")
+    assert 'icon=str(_REPO_ROOT / "assets" / "icon.ico")' in spec_text
+    assert '(str(_REPO_ROOT / "assets" / "icon.ico"), "assets")' in spec_text
 
     assert desktop.resolve_app_icon_path() == ico_path
 
@@ -473,7 +473,7 @@ def test_natural_language_splash_filters_unpack_paths_in_tcl():
     from PyInstaller.building.splash import Splash
 
     repo_root = Path(__file__).resolve().parent.parent
-    spec_text = (repo_root / "framescale_desktop.spec").read_text(encoding="utf-8")
+    spec_text = (repo_root / "installer" / "framescale_desktop.spec").read_text(encoding="utf-8")
     ns: dict[str, object] = {}
     exec(spec_text.split("datas = ", 1)[0], ns)
     splash_cls = ns["NaturalLanguageSplash"]
@@ -538,7 +538,7 @@ def test_natural_language_splash_injects_soft_shadow_in_full_script():
     from PyInstaller.building.splash import Splash
 
     repo_root = Path(__file__).resolve().parent.parent
-    spec_text = (repo_root / "framescale_desktop.spec").read_text(encoding="utf-8")
+    spec_text = (repo_root / "installer" / "framescale_desktop.spec").read_text(encoding="utf-8")
     ns: dict[str, object] = {}
     exec(spec_text.split("datas = ", 1)[0], ns)
     splash_cls = ns["NaturalLanguageSplash"]
@@ -645,7 +645,7 @@ def test_splash_shadow_runtime_geometry_zorder_and_destroy_on_win32():
 
     repo_root = Path(__file__).resolve().parent.parent
     splash_png = repo_root / "assets" / "splash.png"
-    spec_text = (repo_root / "framescale_desktop.spec").read_text(encoding="utf-8")
+    spec_text = (repo_root / "installer" / "framescale_desktop.spec").read_text(encoding="utf-8")
     ns: dict[str, object] = {}
     exec(spec_text.split("datas = ", 1)[0], ns)
     splash_cls = ns["NaturalLanguageSplash"]

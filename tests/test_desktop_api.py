@@ -7,18 +7,18 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-import analyzer
-import backend
-import config
-import desktop
-import direct_pipeline
-import media
-import pipeline
-import reuse
-from api import create_app
-from backend import MockUpscaleBackend
-from common import command
-from service import FrameScaleService
+from framescale import analyzer
+from framescale import backend
+from framescale import config
+from framescale import desktop
+from framescale import direct_pipeline
+from framescale import media
+from framescale import pipeline
+from framescale import reuse
+from framescale.api import create_app
+from framescale.backend import MockUpscaleBackend
+from framescale.common import command
+from framescale.service import FrameScaleService
 
 
 def _make_video(
@@ -633,15 +633,16 @@ def test_frozen_path_resolution(tmp_path: Path, monkeypatch):
     monkeypatch.delenv("FRAMESCALE_APP_ROOT", raising=False)
     monkeypatch.delattr(sys, "frozen", raising=False)
     monkeypatch.delattr(sys, "_MEIPASS", raising=False)
-    expected_repo = Path(config.__file__).resolve().parent
+    expected_repo = Path(config.__file__).resolve().parents[2]
     assert config.resolve_bundle_root() == expected_repo
     assert config.resolve_app_root() == expected_repo
 
     # Frozen under <repo>/dist/<app>/FrameScale.exe
     fake_repo = tmp_path / "repo"
-    fake_repo.mkdir()
-    (fake_repo / "desktop.py").write_text("", encoding="utf-8")
-    (fake_repo / "config.py").write_text("", encoding="utf-8")
+    fake_pkg = fake_repo / "src" / "framescale"
+    fake_pkg.mkdir(parents=True)
+    (fake_pkg / "desktop.py").write_text("", encoding="utf-8")
+    (fake_pkg / "config.py").write_text("", encoding="utf-8")
     fake_dist_app = fake_repo / "dist" / "FrameScale"
     fake_dist_app.mkdir(parents=True)
     fake_meipass = fake_dist_app / "_internal"
@@ -1327,7 +1328,7 @@ def test_frontend_auto_start_reprocess_and_no_log_dot(tmp_path: Path):
 def test_cancel_queue_atomic_prevents_queued_race_and_emits_batch_event(tmp_path: Path, monkeypatch):
     import json
     import queue as py_queue
-    from common import CancelledError
+    from framescale.common import CancelledError
 
     cfg = config.AppConfig(
         data_dir=str(tmp_path / "data"),

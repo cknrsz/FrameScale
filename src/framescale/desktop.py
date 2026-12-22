@@ -23,9 +23,14 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-import config
-import updater
-import version
+if __package__ in (None, ""):
+    _src_root = str(Path(__file__).resolve().parent.parent)
+    if _src_root not in sys.path:
+        sys.path.insert(0, _src_root)
+
+from framescale import config
+from framescale import updater
+from framescale import version
 
 LOG = logging.getLogger("framescale.desktop")
 
@@ -1864,10 +1869,10 @@ def run_self_test(
             pass
 
     _emit_progress(45.0, "core_modules")
-    import reuse
+    from framescale import reuse
     import uvicorn
-    from api import create_app
-    from service import FrameScaleService
+    from framescale.api import create_app
+    from framescale.service import FrameScaleService
 
     checked_urls: list[dict[str, Any]] = []
     report: dict[str, Any] = {
@@ -2005,7 +2010,7 @@ def run_self_test(
         report["ok"] = True
         _emit_progress(100.0, "done")
         try:
-            import media as _media_mod
+            from framescale import media as _media_mod
             report["pyav_available"] = bool(_media_mod.pyav_available())
             if _media_mod.pyav_available():
                 import av as _av_mod
@@ -2145,10 +2150,10 @@ def _initialize_local_service(
     trace: ColdStartTrace,
 ) -> _LocalServiceRuntime:
     """后台线程入口：延迟导入核心模块、创建并等待本地服务就绪。"""
-    import reuse as _reuse  # noqa: F401  # 保留在后台导入路径中，避免拖慢入口
-    import service as service_module
+    from framescale import reuse as _reuse  # noqa: F401  # 保留在后台导入路径中，避免拖慢入口
+    from framescale import service as service_module
     import uvicorn
-    import api as api_module
+    from framescale import api as api_module
 
     trace.mark("module_import", "核心模块导入完成")
     lang = resolve_desktop_language(config_path=config_path)

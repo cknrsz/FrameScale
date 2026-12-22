@@ -14,8 +14,6 @@
   <p>
     <a href="https://github.com/cknrsz/FrameScale/releases">下载最新版本</a>
     ·
-    <a href="./README.md">简体中文</a>
-    ·
     <a href="./README.en.md">English</a>
   </p>
 </div>
@@ -67,10 +65,10 @@ FrameScale 是一款在本地运行的桌面超分软件，支持对视频（MP4
 ```powershell
 # 1. 创建虚拟环境并安装依赖
 python -m venv .venv
-.\.venv\Scripts\pip install -r requirements-desktop.txt
+.\.venv\Scripts\pip install -r requirements/desktop.txt
 
 # 2. 直接启动桌面窗口
-.\.venv\Scripts\python.exe desktop.py
+.\.venv\Scripts\python.exe src\framescale\desktop.py
 
 # 3. 本地打包 Windows 桌面端可执行程序
 .\.venv\Scripts\python.exe scripts\build_desktop.py
@@ -127,7 +125,7 @@ python -m venv .venv
 
 本项目自身代码基于 [MIT License](./LICENSE) 开源。
 
-本项目的实现依赖以下开源项目，具体版权与许可证见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)：
+本项目的实现依赖以下开源项目，具体版权与许可证见 [THIRD_PARTY_NOTICES.md](./docs/THIRD_PARTY_NOTICES.md)：
 
 - [Video2X](https://github.com/k4yt3x/video2x) — 底层视频超分引擎
 - [Real-CUGAN](https://github.com/bilibili/ailab/tree/main/Real-CUGAN) / [realcugan-ncnn-vulkan](https://github.com/nihui/realcugan-ncnn-vulkan) — 动漫超分模型与 Vulkan 加速实现

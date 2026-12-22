@@ -35,7 +35,7 @@ from typing import Any, Callable, Iterable
 
 import numpy as np
 
-from common import CancelledError
+from framescale.common import CancelledError
 
 ALGORITHM_VERSIONS = {
     "off": "no-reuse-v1",
@@ -78,6 +78,7 @@ def _load_native_accel() -> tuple[Any | None, bool, str]:
         if meipass:
             candidates.append(Path(meipass).resolve() / lib_name)
         candidates.append(Path(sys.executable).resolve().parent / lib_name)
+    candidates.append(Path(__file__).resolve().parents[2] / lib_name)
     candidates.append(Path(__file__).resolve().parent / lib_name)
     candidates.append(Path.cwd() / lib_name)
 

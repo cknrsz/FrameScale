@@ -4,9 +4,9 @@ import time
 import numpy as np
 import pytest
 
-import config
-import reuse
-from common import identity
+from framescale import config
+from framescale import reuse
+from framescale.common import identity
 
 
 def make_yuv420p(size: tuple[int, int], y_val: int, u_val: int = 128, v_val: int = 128) -> bytearray:

@@ -22,14 +22,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator
 
-import checkpoint
-import config
-import fmp4
-import media
-import pipeline
-import reuse
-from backend import UpscaleBackend
-from common import (
+from framescale import checkpoint
+from framescale import config
+from framescale import fmp4
+from framescale import media
+from framescale import pipeline
+from framescale import reuse
+from framescale.backend import UpscaleBackend
+from framescale.common import (
     DEFAULT_DISK_SAFETY_FLOOR_BYTES,
     LOG,
     SUBPROCESS_FLAGS,
@@ -46,7 +46,7 @@ from common import (
     phase,
     safe_unlink,
 )
-from storage import publish_output, writer_lock
+from framescale.storage import publish_output, writer_lock
 
 
 @dataclass(frozen=True)

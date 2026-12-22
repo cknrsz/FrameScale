@@ -11,15 +11,15 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-import backend
-import common
-import config
-import desktop
-import media
-from api import create_app
-from backend import MockUpscaleBackend, Video2XBackend
-from common import EnvironmentError, MediaError, format_error_detail, format_user_error
-from service import FrameScaleService
+from framescale import backend
+from framescale import common
+from framescale import config
+from framescale import desktop
+from framescale import media
+from framescale.api import create_app
+from framescale.backend import MockUpscaleBackend, Video2XBackend
+from framescale.common import EnvironmentError, MediaError, format_error_detail, format_user_error
+from framescale.service import FrameScaleService
 
 
 def _make_video(path: Path, cfg: config.AppConfig, *, frames: int = 24, size: tuple[int, int] = (160, 120)) -> Path:

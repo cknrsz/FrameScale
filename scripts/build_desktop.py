@@ -1,4 +1,4 @@
-"""构建并自检 FrameScale Windows 桌面端目录版（PyInstaller --onedir，输出到 dist/FrameScale/）。"""
+"""构建并自检 FrameScale Windows 桌面端单文件版（PyInstaller --onefile，直接输出到项目根目录 FrameScale.exe）。"""
 from __future__ import annotations
 
 import argparse
@@ -12,14 +12,13 @@ import time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
-import version
+SRC_ROOT = REPO_ROOT / "src"
+if str(SRC_ROOT) not in sys.path:
+    sys.path.insert(0, str(SRC_ROOT))
+from framescale import version
 
-SPEC_PATH = REPO_ROOT / "framescale_desktop.spec"
-DIST_DIR = REPO_ROOT / "dist"
-DIST_APP_DIR = DIST_DIR / "FrameScale"
-EXE_PATH = DIST_APP_DIR / "FrameScale.exe"
+SPEC_PATH = REPO_ROOT / "installer" / "framescale_desktop.spec"
+EXE_PATH = REPO_ROOT / "FrameScale.exe"
 SPLASH_IMAGE_PATH = REPO_ROOT / "assets" / "splash.png"
 ICON_ICO_PATH = REPO_ROOT / "assets" / "icon.ico"
 ICON_SVG_PATH = REPO_ROOT / "assets" / "icon.svg"
@@ -82,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
     if importlib.util.find_spec("PyInstaller") is None:
         print(
             "当前 Python 环境未安装 PyInstaller。请先运行：\n"
-            "  .\\.venv\\Scripts\\pip.exe install -r requirements-desktop.txt",
+            "  .\\.venv\\Scripts\\pip.exe install -r requirements/desktop.txt",
             file=sys.stderr,
         )
         return 1
@@ -108,12 +107,19 @@ def main(argv: list[str] | None = None) -> int:
                 )
 
     started = time.monotonic()
-    cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm"]
+    cmd = [
+        sys.executable,
+        "-m",
+        "PyInstaller",
+        "--noconfirm",
+        "--distpath",
+        str(REPO_ROOT),
+    ]
     if not args.no_clean:
         cmd.append("--clean")
     cmd.append(str(SPEC_PATH))
 
-    print(f"[build_desktop] 开始构建 (--onedir v{version.APP_VERSION})：{DIST_APP_DIR}")
+    print(f"[build_desktop] 开始构建 (--onefile v{version.APP_VERSION})：{EXE_PATH}")
     proc = subprocess.run(cmd, cwd=REPO_ROOT, check=False)
     if proc.returncode != 0:
         print(
@@ -133,7 +139,7 @@ def main(argv: list[str] | None = None) -> int:
             report_path = Path(tmp) / "selftest_report.json"
             test_proc = subprocess.run(
                 [str(EXE_PATH), "--self-test", "--self-test-report", str(report_path)],
-                cwd=DIST_APP_DIR,
+                cwd=REPO_ROOT,
                 timeout=60,
                 check=False,
             )

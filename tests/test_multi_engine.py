@@ -8,14 +8,14 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-import backend
-import checkpoint
-import config
-import media
-from api import create_app
-from backend import InferenceConfig, MockUpscaleBackend, Video2XBackend
-from common import EnvironmentError, identity
-from service import FrameScaleService
+from framescale import backend
+from framescale import checkpoint
+from framescale import config
+from framescale import media
+from framescale.api import create_app
+from framescale.backend import InferenceConfig, MockUpscaleBackend, Video2XBackend
+from framescale.common import EnvironmentError, identity
+from framescale.service import FrameScaleService
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 

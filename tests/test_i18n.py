@@ -12,11 +12,11 @@ from unittest.mock import patch
 import pytest
 from fastapi.testclient import TestClient
 
-import config
-import desktop
-from api import create_app
-from backend import MockUpscaleBackend
-from service import FrameScaleService
+from framescale import config
+from framescale import desktop
+from framescale.api import create_app
+from framescale.backend import MockUpscaleBackend
+from framescale.service import FrameScaleService
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LOCALES_DIR = REPO_ROOT / "frontend" / "locales"
@@ -268,7 +268,7 @@ def test_desktop_bridge_set_window_language_updates_review_windows(tmp_path: Pat
 def test_natural_language_splash_allows_all_languages():
     from PyInstaller.building.splash import Splash
 
-    spec_text = (REPO_ROOT / "framescale_desktop.spec").read_text(encoding="utf-8")
+    spec_text = (REPO_ROOT / "installer" / "framescale_desktop.spec").read_text(encoding="utf-8")
     ns: dict[str, object] = {}
     exec(spec_text.split("datas = ", 1)[0], ns)
     splash_cls = ns["NaturalLanguageSplash"]
@@ -322,7 +322,7 @@ def test_natural_language_splash_unpack_text_follows_config_language(tmp_path: P
 
     monkeypatch.delenv("FRAMESCALE_APP_ROOT", raising=False)
     monkeypatch.delenv("_PYI_ARCHIVE_FILE", raising=False)
-    spec_text = (REPO_ROOT / "framescale_desktop.spec").read_text(encoding="utf-8")
+    spec_text = (REPO_ROOT / "installer" / "framescale_desktop.spec").read_text(encoding="utf-8")
     ns: dict[str, object] = {}
     exec(spec_text.split("datas = ", 1)[0], ns)
     splash_cls = ns["NaturalLanguageSplash"]
@@ -417,7 +417,7 @@ def test_backend_activity_log_i18n_keys_exist_in_all_locales():
     locales = _load_all_locales()
     key_re = re.compile(r'"(logs\.(?:stage|msg|reason|error)\.[a-zA-Z0-9_]+)"')
     referenced: set[str] = set()
-    for rel in ("service.py", "common.py"):
+    for rel in ("src/framescale/service.py", "src/framescale/common.py"):
         src = (REPO_ROOT / rel).read_text(encoding="utf-8")
         referenced.update(key_re.findall(src))
     assert referenced, "未在后端代码中找到任何活动日志 i18n 键"

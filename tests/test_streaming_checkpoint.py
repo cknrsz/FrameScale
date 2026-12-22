@@ -11,17 +11,17 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-import analyzer
-import checkpoint
-import config
-import media
-import pipeline
-import reuse
-from api import create_app
-from backend import MockUpscaleBackend, Video2XBackend
-from common import CancelledError, EnvironmentError, PausedError, atomic_record, command, fast_file_hash
-from service import FrameScaleService
-from storage import LocalStorage, build_confirmed_plan
+from framescale import analyzer
+from framescale import checkpoint
+from framescale import config
+from framescale import media
+from framescale import pipeline
+from framescale import reuse
+from framescale.api import create_app
+from framescale.backend import MockUpscaleBackend, Video2XBackend
+from framescale.common import CancelledError, EnvironmentError, PausedError, atomic_record, command, fast_file_hash
+from framescale.service import FrameScaleService
+from framescale.storage import LocalStorage, build_confirmed_plan
 
 
 def _make_segmented_video(

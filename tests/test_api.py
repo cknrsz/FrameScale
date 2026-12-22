@@ -6,12 +6,12 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-import config
-import media
-from api import create_app
-from backend import MockUpscaleBackend
-from common import command
-from service import FrameScaleService
+from framescale import config
+from framescale import media
+from framescale.api import create_app
+from framescale.backend import MockUpscaleBackend
+from framescale.common import command
+from framescale.service import FrameScaleService
 
 
 def _create_sample_video(path: Path, cfg: config.AppConfig) -> Path:

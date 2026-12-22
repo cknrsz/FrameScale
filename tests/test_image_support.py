@@ -7,14 +7,14 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from PIL import Image
 
-import config
-import desktop
-import media
-import pipeline
-from api import create_app
-from backend import MockUpscaleBackend
-from common import is_image_path, list_supported_media
-from service import FrameScaleService
+from framescale import config
+from framescale import desktop
+from framescale import media
+from framescale import pipeline
+from framescale.api import create_app
+from framescale.backend import MockUpscaleBackend
+from framescale.common import is_image_path, list_supported_media
+from framescale.service import FrameScaleService
 
 
 def _make_video(path: Path, cfg: config.AppConfig, size: tuple[int, int] = (96, 64)) -> Path:

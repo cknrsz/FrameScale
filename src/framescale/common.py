@@ -17,7 +17,7 @@ from collections import deque
 from contextlib import contextmanager
 from pathlib import Path
 
-import config
+from framescale import config
 
 LOG = logging.getLogger("framescale")
 

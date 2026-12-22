@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
-import config
-import media
-from backend import MockUpscaleBackend
-from common import MediaError, command, fast_file_hash, sha256
-from service import FrameScaleService
+from framescale import config
+from framescale import media
+from framescale.backend import MockUpscaleBackend
+from framescale.common import MediaError, command, fast_file_hash, sha256
+from framescale.service import FrameScaleService
 
 
 def _make_video(path: Path, *, bframes: int = 2, duration: float = 2.0, fps: int = 24, size: str = "160x120") -> Path:

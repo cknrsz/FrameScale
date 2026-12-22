@@ -21,12 +21,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-import checkpoint
-import config
-import fmp4
-import media
-from backend import UpscaleBackend, Video2XBackend
-from common import (
+from framescale import checkpoint
+from framescale import config
+from framescale import fmp4
+from framescale import media
+from framescale.backend import UpscaleBackend, Video2XBackend
+from framescale.common import (
     DEFAULT_DISK_SAFETY_FLOOR_BYTES,
     LOG,
     SUBPROCESS_FLAGS,
@@ -43,8 +43,8 @@ from common import (
     phase,
     safe_unlink,
 )
-from reuse import validate_mapping
-from storage import publish_output, writer_lock
+from framescale.reuse import validate_mapping
+from framescale.storage import publish_output, writer_lock
 
 
 @dataclass(frozen=True)

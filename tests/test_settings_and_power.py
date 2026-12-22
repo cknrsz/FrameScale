@@ -10,16 +10,16 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastapi.testclient import TestClient
 
-import checkpoint
-import config
-import desktop
-import media
-import reuse
-import service as service_mod
-from api import create_app
-from backend import MockUpscaleBackend
-from common import command, identity
-from service import (
+from framescale import checkpoint
+from framescale import config
+from framescale import desktop
+from framescale import media
+from framescale import reuse
+from framescale import service as service_mod
+from framescale.api import create_app
+from framescale.backend import MockUpscaleBackend
+from framescale.common import command, identity
+from framescale.service import (
     ES_CONTINUOUS,
     ES_SYSTEM_REQUIRED,
     FrameScaleService,
@@ -27,7 +27,7 @@ from service import (
     perform_system_power_action,
     set_thread_execution_state,
 )
-from storage import build_analysis_spec
+from framescale.storage import build_analysis_spec
 
 
 def _create_tiny_video(path: Path, cfg: config.AppConfig, *, frames: int = 8) -> Path:

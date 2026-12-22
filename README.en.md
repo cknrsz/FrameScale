@@ -15,8 +15,6 @@
     <a href="https://github.com/cknrsz/FrameScale/releases">Download Latest Release</a>
     ·
     <a href="./README.md">简体中文</a>
-    ·
-    <a href="./README.en.md">English</a>
   </p>
 </div>
 
@@ -67,10 +65,10 @@ Requires Python 3.12:
 ```powershell
 # 1. Create a virtual environment and install dependencies
 python -m venv .venv
-.\.venv\Scripts\pip install -r requirements-desktop.txt
+.\.venv\Scripts\pip install -r requirements/desktop.txt
 
 # 2. Launch the desktop window directly
-.\.venv\Scripts\python.exe desktop.py
+.\.venv\Scripts\python.exe src\framescale\desktop.py
 
 # 3. Build the Windows desktop executable locally
 .\.venv\Scripts\python.exe scripts\build_desktop.py
@@ -127,7 +125,7 @@ If you encounter a bug or have a feature request, please submit it on [GitHub Is
 
 This project's own source code is open-sourced under the [MIT License](./LICENSE).
 
-This project relies on the following open-source projects. For full copyright notices and licenses, see [THIRD_PARTY_NOTICES.en.md](./THIRD_PARTY_NOTICES.en.md):
+This project relies on the following open-source projects. For full copyright notices and licenses, see [THIRD_PARTY_NOTICES.en.md](./docs/THIRD_PARTY_NOTICES.en.md):
 
 - [Video2X](https://github.com/k4yt3x/video2x) — Underlying video upscaling engine
 - [Real-CUGAN](https://github.com/bilibili/ailab/tree/main/Real-CUGAN) / [realcugan-ncnn-vulkan](https://github.com/nihui/realcugan-ncnn-vulkan) — Anime upscaling model and Vulkan-accelerated implementation

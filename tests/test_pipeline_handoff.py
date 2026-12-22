@@ -5,14 +5,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-import analyzer
-import config
-import media
-import pipeline
-import reuse
-from backend import MockUpscaleBackend
-from common import MediaError, command, fast_file_hash, identity
-from storage import LocalStorage, build_confirmed_plan
+from framescale import analyzer
+from framescale import config
+from framescale import media
+from framescale import pipeline
+from framescale import reuse
+from framescale.backend import MockUpscaleBackend
+from framescale.common import MediaError, command, fast_file_hash, identity
+from framescale.storage import LocalStorage, build_confirmed_plan
 
 
 def _make_step_video(path: Path, cfg: config.AppConfig, *, size=(160, 120), fps=24, repeat=12) -> Path:

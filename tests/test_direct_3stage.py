@@ -8,19 +8,19 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-import analyzer
-import checkpoint
-import config
-import direct_pipeline
-import media
-import pipeline
-import reuse
-import run
-from api import create_app
-from backend import MockUpscaleBackend, UpscaleStreamSession
-from common import PausedError, command, fast_file_hash
-from service import FrameScaleService
-from storage import LocalStorage
+from framescale import analyzer
+from framescale import checkpoint
+from framescale import config
+from framescale import direct_pipeline
+from framescale import media
+from framescale import pipeline
+from framescale import reuse
+from framescale import run
+from framescale.api import create_app
+from framescale.backend import MockUpscaleBackend, UpscaleStreamSession
+from framescale.common import PausedError, command, fast_file_hash
+from framescale.service import FrameScaleService
+from framescale.storage import LocalStorage
 
 
 def _make_segmented_video(

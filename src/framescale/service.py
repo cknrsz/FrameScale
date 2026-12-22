@@ -25,16 +25,16 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
-import analyzer
-import checkpoint
-import config
-import direct_pipeline
-import media
-import pipeline
-import reuse
-import updater
-import version
-from backend import (
+from framescale import analyzer
+from framescale import checkpoint
+from framescale import config
+from framescale import direct_pipeline
+from framescale import media
+from framescale import pipeline
+from framescale import reuse
+from framescale import updater
+from framescale import version
+from framescale.backend import (
     DeviceSelectionError,
     UpscaleBackend,
     Video2XBackend,
@@ -44,7 +44,7 @@ from backend import (
     resolve_available_model,
     safe_query_nvidia_gpus,
 )
-from common import (
+from framescale.common import (
     DEFAULT_DISK_SAFETY_FLOOR_BYTES,
     LOG,
     CancelledError,
@@ -72,7 +72,7 @@ from common import (
     safe_replace,
     safe_unlink,
 )
-from storage import LocalStorage, build_analysis_spec, build_confirmed_plan
+from framescale.storage import LocalStorage, build_analysis_spec, build_confirmed_plan
 
 
 ES_CONTINUOUS = 0x80000000

@@ -13,12 +13,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-import analyzer
-import config
-import schemas
-import updater
-from common import CancelledError, EnvironmentError, MediaError, PausedError
-from service import ConflictError, FrameScaleService, NotFoundError
+from framescale import analyzer
+from framescale import config
+from framescale import schemas
+from framescale import updater
+from framescale.common import CancelledError, EnvironmentError, MediaError, PausedError
+from framescale.service import ConflictError, FrameScaleService, NotFoundError
 
 
 def _map_error(exc: Exception) -> HTTPException:
@@ -109,7 +109,7 @@ def create_app(service: FrameScaleService | None = None) -> FastAPI:
             ui_texts: dict[str, str] | None = None
             icon_path = None
             try:
-                import desktop as _desktop_mod
+                from framescale import desktop as _desktop_mod
                 lang = _desktop_mod.resolve_desktop_language(svc.cfg)
                 ui_texts = _desktop_mod.build_update_transition_texts(lang)
                 icon_path = _desktop_mod.resolve_app_icon_path()

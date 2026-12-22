@@ -16,16 +16,16 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-import api
-import checkpoint
-import common
-import config
-import direct_pipeline
-import media
-import pipeline
-import reuse
-from backend import MockUpscaleBackend
-from service import ConflictError, FrameScaleService
+from framescale import api
+from framescale import checkpoint
+from framescale import common
+from framescale import config
+from framescale import direct_pipeline
+from framescale import media
+from framescale import pipeline
+from framescale import reuse
+from framescale.backend import MockUpscaleBackend
+from framescale.service import ConflictError, FrameScaleService
 
 
 def _wait_until(predicate, timeout: float = 25.0, interval: float = 0.05) -> bool:

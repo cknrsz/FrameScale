@@ -17,10 +17,10 @@ from typing import Any, Callable, Iterator
 
 import numpy as np
 
-import config
-import media
-import reuse
-from common import (
+from framescale import config
+from framescale import media
+from framescale import reuse
+from framescale.common import (
     DEFAULT_DISK_SAFETY_FLOOR_BYTES,
     LOG,
     CancelledError,
@@ -36,7 +36,7 @@ from common import (
     phase,
     safe_replace,
 )
-from storage import LocalStorage, build_analysis_spec
+from framescale.storage import LocalStorage, build_analysis_spec
 
 ANALYSIS_CKPT_DIRNAME = "analysis_checkpoint"
 ANALYSIS_CKPT_MANIFEST = "manifest.json"

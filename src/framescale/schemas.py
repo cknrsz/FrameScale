@@ -5,8 +5,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-import config
-import version
+from framescale import config
+from framescale import version
 
 
 def _migrate_legacy_strategy(value: Any) -> Any:

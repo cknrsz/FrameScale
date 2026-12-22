@@ -13,19 +13,19 @@ from unittest.mock import patch
 import pytest
 from fastapi.testclient import TestClient
 
-import checkpoint
-import config
-import desktop
-import media
-import reuse
-import updater
-import version
-from api import create_app
-from backend import MockUpscaleBackend
-from common import identity
+from framescale import checkpoint
+from framescale import config
+from framescale import desktop
+from framescale import media
+from framescale import reuse
+from framescale import updater
+from framescale import version
+from framescale.api import create_app
+from framescale.backend import MockUpscaleBackend
+from framescale.common import identity
 from scripts import generate_splash, simulate_update
-from service import FrameScaleService
-from storage import build_analysis_spec
+from framescale.service import FrameScaleService
+from framescale.storage import build_analysis_spec
 
 
 def _sha256(data: bytes) -> str:

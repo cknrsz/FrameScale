@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-import config
-import updater
+from framescale import config
+from framescale import updater
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT / "scripts") not in sys.path:

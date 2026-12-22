@@ -11,7 +11,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-import version
+from framescale import version
 
 
 def resolve_bundle_root() -> Path:
@@ -21,7 +21,7 @@ def resolve_bundle_root() -> Path:
         if meipass:
             return Path(meipass).resolve()
         return Path(sys.executable).resolve().parent
-    return Path(__file__).resolve().parent
+    return Path(__file__).resolve().parents[2]
 
 
 def resolve_app_root() -> Path:
@@ -36,10 +36,14 @@ def resolve_app_root() -> Path:
             candidate = exe_dir.parent
         elif exe_dir.parent.name.lower() == "dist":
             candidate = exe_dir.parent.parent
-        if candidate is not None and (candidate / "desktop.py").is_file() and (candidate / "config.py").is_file():
+        if (
+            candidate is not None
+            and (candidate / "src" / "framescale" / "desktop.py").is_file()
+            and (candidate / "src" / "framescale" / "config.py").is_file()
+        ):
             return candidate
         return exe_dir
-    return Path(__file__).resolve().parent
+    return Path(__file__).resolve().parents[2]
 
 
 BUNDLE_ROOT = resolve_bundle_root()

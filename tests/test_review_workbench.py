@@ -9,14 +9,14 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-import config
-import media
-import pipeline
-import reuse
-from api import create_app
-from backend import MockUpscaleBackend
-from common import identity
-from service import FrameScaleService
+from framescale import config
+from framescale import media
+from framescale import pipeline
+from framescale import reuse
+from framescale.api import create_app
+from framescale.backend import MockUpscaleBackend
+from framescale.common import identity
+from framescale.service import FrameScaleService
 
 
 def _make_segmented_video(
@@ -374,7 +374,7 @@ def _make_bframe_video(
     gop: int = 24,
     b_frames: int = 3,
 ) -> Path:
-    from common import command
+    from framescale.common import command
 
     command(
         [
@@ -487,8 +487,8 @@ def test_resident_decoder_falls_back_to_ffmpeg_when_pyav_fails(tmp_path: Path, m
 
 
 def test_frame_image_lru_byte_budget_exceeds_legacy_count_and_evicts_oldest(tmp_path: Path):
-    import analyzer
-    from storage import LocalStorage
+    from framescale import analyzer
+    from framescale.storage import LocalStorage
 
     cfg = config.AppConfig(
         data_dir=str(tmp_path / "data"),
@@ -530,8 +530,8 @@ def test_frame_image_lru_byte_budget_exceeds_legacy_count_and_evicts_oldest(tmp_
 
 def test_frame_image_server_preempts_stale_request_and_api_release(tmp_path: Path):
     import threading
-    import analyzer
-    from storage import LocalStorage
+    from framescale import analyzer
+    from framescale.storage import LocalStorage
 
     cfg = config.AppConfig(
         data_dir=str(tmp_path / "data"),
@@ -775,8 +775,8 @@ def test_pyav_decoder_threads_and_gop_frame_lru_cache(tmp_path: Path):
 
 
 def test_frame_cache_manager_negative_cache_skips_redundant_stats(tmp_path: Path, monkeypatch):
-    import analyzer
-    from storage import LocalStorage
+    from framescale import analyzer
+    from framescale.storage import LocalStorage
 
     cfg = config.AppConfig(
         data_dir=str(tmp_path / "data"),

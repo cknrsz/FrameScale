@@ -22,7 +22,9 @@ def _load_splash_unpack_texts() -> dict[str, str]:
     base_candidates: list[Path] = []
     spec_path = globals().get("SPECPATH")
     if spec_path:
-        base_candidates.append(Path(str(spec_path)))
+        spec_dir = Path(str(spec_path))
+        base_candidates.append(spec_dir.parent)
+        base_candidates.append(spec_dir)
     base_candidates.append(Path.cwd())
     for base in base_candidates:
         locales_dir = base / "frontend" / "locales"
@@ -83,11 +85,11 @@ def _build_splash_unpack_i18n_tcl() -> str:
         "set _dir [file dirname [file normalize $raw_path]]\n"
         'lappend _cands [file join $_dir "framescale.config.json"]\n'
         "set _parent [file dirname $_dir]\n"
-        'if {[string tolower [file tail $_dir]] eq "dist" && [file isfile [file join $_parent "desktop.py"]] && [file isfile [file join $_parent "config.py"]]} {\n'
+        'if {[string tolower [file tail $_dir]] eq "dist" && [file isfile [file join $_parent "src" "framescale" "desktop.py"]] && [file isfile [file join $_parent "src" "framescale" "config.py"]]} {\n'
         'lappend _cands [file join $_parent "framescale.config.json"]\n'
         '} elseif {[string tolower [file tail $_parent]] eq "dist"} {\n'
         "set _grand [file dirname $_parent]\n"
-        'if {[file isfile [file join $_grand "desktop.py"]] && [file isfile [file join $_grand "config.py"]]} {\n'
+        'if {[file isfile [file join $_grand "src" "framescale" "desktop.py"]] && [file isfile [file join $_grand "src" "framescale" "config.py"]]} {\n'
         'lappend _cands [file join $_grand "framescale.config.json"]\n'
         "}\n"
         "}\n"
@@ -301,11 +303,17 @@ class NaturalLanguageSplash(Splash):
             script_file.write(patched)
         return patched
 
-datas = [("frontend", "frontend"), ("assets/icon.ico", "assets")]
+_REPO_ROOT = Path(str(globals().get("SPECPATH") or Path.cwd())).resolve()
+if _REPO_ROOT.name.lower() == "installer" and (_REPO_ROOT.parent / "src" / "framescale").is_dir():
+    _REPO_ROOT = _REPO_ROOT.parent
+_SRC_ROOT = _REPO_ROOT / "src"
+
+datas = [(str(_REPO_ROOT / "frontend"), "frontend"), (str(_REPO_ROOT / "assets" / "icon.ico"), "assets")]
 binaries = []
 for native_name in ("reuse_accel.dll", "libreuse_accel.so"):
-    if Path(native_name).is_file():
-        binaries.append((native_name, "."))
+    native_path = _REPO_ROOT / native_name
+    if native_path.is_file():
+        binaries.append((str(native_path), "."))
 hiddenimports = [
     "certifi",
     "clr",
@@ -341,8 +349,8 @@ excludes = [
 ]
 
 a = Analysis(
-    ["desktop.py"],
-    pathex=["."],
+    [str(_SRC_ROOT / "framescale" / "desktop.py")],
+    pathex=[str(_SRC_ROOT)],
     binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,
@@ -359,7 +367,7 @@ a = Analysis(
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 
 splash = NaturalLanguageSplash(
-    "assets/splash.png",
+    str(_REPO_ROOT / "assets" / "splash.png"),
     binaries=a.binaries,
     datas=a.datas,
     # text_pos 以文本左下角为原点（anchor=sw）；text_size=-12 锁定 12px（96 DPI 下等同 9pt），与 400×116 位图主标题严格对齐。
@@ -373,9 +381,9 @@ splash = NaturalLanguageSplash(
 )
 
 import sys as _sys
-if "." not in _sys.path:
-    _sys.path.insert(0, ".")
-import version as _fs_version
+if str(_SRC_ROOT) not in _sys.path:
+    _sys.path.insert(0, str(_SRC_ROOT))
+from framescale import version as _fs_version
 
 _parsed_ver = _fs_version.parse_semver(_fs_version.APP_VERSION)
 _ver_tuple = (_parsed_ver.major, _parsed_ver.minor, _parsed_ver.patch, 0)
@@ -428,11 +436,14 @@ if _sys.platform == "win32":
 exe = EXE(
     pyz,
     a.scripts,
+    a.binaries,
+    a.zipfiles,
+    a.datas,
     splash,
+    splash.binaries,
     [],
-    exclude_binaries=True,
     name="FrameScale",
-    icon="assets/icon.ico",
+    icon=str(_REPO_ROOT / "assets" / "icon.ico"),
     version=_win_version_info,
     debug=False,
     bootloader_ignore_signals=False,
@@ -446,16 +457,4 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-)
-
-coll = COLLECT(
-    exe,
-    a.binaries,
-    a.zipfiles,
-    a.datas,
-    splash.binaries,
-    strip=False,
-    upx=False,
-    upx_exclude=[],
-    name="FrameScale",
 )
