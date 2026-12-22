@@ -2,13 +2,9 @@
   <img src="./assets/icon.svg" width="120" alt="FrameScale" />
   <h1>FrameScale</h1>
   <p>
-    <a href="https://github.com/cknrsz/FrameScale/releases">
-      <img src="https://img.shields.io/github/v/release/cknrsz/FrameScale?label=release" alt="Latest Release" />
-    </a>
+    <a href="https://github.com/cknrsz/FrameScale/releases"><img src="https://img.shields.io/github/v/release/cknrsz/FrameScale?label=release" alt="Latest Release" /></a>
     <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D6" alt="Windows 10/11" />
-    <a href="./LICENSE">
-      <img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT License" />
-    </a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT License" /></a>
   </p>
   <p>面向 Windows 的本地视频与图片 AI 超分桌面工具，支持重复帧复用与可视化帧复查。</p>
   <p>
