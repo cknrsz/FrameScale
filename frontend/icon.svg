@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#131b27" stroke="#243247" stroke-width="2"/>
+  <!-- 后方复用帧层 2 -->
+  <path d="M13 35V18C13 15.24 15.24 13 18 13H35" stroke="#34d399" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+  <!-- 后方复用帧层 1 -->
+  <path d="M19 42V24C19 21.24 21.24 19 24 19H42" stroke="#34d399" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+  <!-- 前景关键超分帧 -->
+  <rect x="25" y="25" width="26" height="26" rx="5" stroke="#38bdf8" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 内部右上锐利缩放角标 -->
+  <path d="M36 32H44V40" stroke="#34d399" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="33" cy="43" r="2.2" fill="#38bdf8"/>
+</svg>

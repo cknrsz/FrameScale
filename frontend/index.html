@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrameScale</title>
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
+  <script>
+    (function () {
+      try {
+        var saved = window.localStorage.getItem("theme");
+        document.documentElement.dataset.theme = saved === "light" ? "light" : "dark";
+      } catch (_) {
+        document.documentElement.dataset.theme = "dark";
+      }
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get("desktop") === "1") {
+          document.documentElement.classList.add("is-desktop");
+        }
+        if (params.get("view") === "review") {
+          document.documentElement.classList.add("is-review-window");
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<script>
+  if (document.documentElement.classList.contains("is-desktop")) {
+    document.body.classList.add("is-desktop");
+  }
+  if (document.documentElement.classList.contains("is-review-window")) {
+    document.body.classList.add("is-review-window");
+  }
+</script>
+
+<!-- 桌面态无边框窗口边缘/角落缩放热区（非最大化时启用） -->
+<div id="winResizeHandles" class="win-resize-handles" aria-hidden="true">
+  <div class="win-resize-handle win-resize-n" data-resize="n"></div>
+  <div class="win-resize-handle win-resize-s" data-resize="s"></div>
+  <div class="win-resize-handle win-resize-w" data-resize="w"></div>
+  <div class="win-resize-handle win-resize-e" data-resize="e"></div>
+  <div class="win-resize-handle win-resize-nw" data-resize="nw"></div>
+  <div class="win-resize-handle win-resize-ne" data-resize="ne"></div>
+  <div class="win-resize-handle win-resize-sw" data-resize="sw"></div>
+  <div class="win-resize-handle win-resize-se" data-resize="se"></div>
+</div>
+
+<!-- 桌面态固定右上角窗口控制键（跨队列/复查/抽屉持久化不遮挡） -->
+<div id="winControls" class="win-controls" aria-label="窗口控制" data-i18n-aria-label="window.controls">
+  <span class="win-controls-sep" aria-hidden="true"></span>
+  <button type="button" class="win-btn win-btn-min" id="btnWinMin" tabindex="-1" title="最小化" aria-label="最小化" data-i18n-title="window.minimize" data-i18n-aria-label="window.minimize">
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square">
+      <line x1="0.5" y1="5" x2="9.5" y2="5" />
+    </svg>
+  </button>
+  <button type="button" class="win-btn win-btn-max" id="btnWinMax" tabindex="-1" title="最大化" aria-label="最大化" data-i18n-title="window.maximize" data-i18n-aria-label="window.maximize">
+    <svg class="win-icon-max" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2" shape-rendering="crispEdges">
+      <rect x="0.8" y="0.8" width="8.4" height="8.4" />
+    </svg>
+    <svg class="win-icon-restore" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2" shape-rendering="crispEdges">
+      <rect x="0.8" y="2.6" width="6.6" height="6.6" />
+      <path d="M2.6 2.6V0.8H9.2V7.4H7.4" />
+    </svg>
+  </button>
+  <button type="button" class="win-btn win-btn-close" id="btnWinClose" tabindex="-1" title="关闭" aria-label="关闭" data-i18n-title="window.close" data-i18n-aria-label="window.close">
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square">
+      <line x1="1" y1="1" x2="9" y2="9" />
+      <line x1="9" y1="1" x2="1" y2="9" />
+    </svg>
+  </button>
+</div>
+
+<div class="app-shell">
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="brand pywebview-drag-region" data-window-drag="true">
+      <div class="logo-box" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="#131b27" stroke="#243247" stroke-width="2"/>
+          <!-- 后方复用帧层 2 -->
+          <path d="M13 35V18C13 15.24 15.24 13 18 13H35" stroke="#34d399" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+          <!-- 后方复用帧层 1 -->
+          <path d="M19 42V24C19 21.24 21.24 19 24 19H42" stroke="#34d399" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+          <!-- 前景关键超分帧 -->
+          <rect x="25" y="25" width="26" height="26" rx="5" stroke="#38bdf8" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 内部右上锐利缩放角标 -->
+          <path d="M36 32H44V40" stroke="#34d399" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="33" cy="43" r="2.2" fill="#38bdf8"/>
+        </svg>
+      </div>
+      <span class="brand-title">FrameScale</span>
+    </div>
+
+    <div class="topbar-drag-spacer pywebview-drag-region" data-window-drag="true" aria-hidden="true"></div>
+
+    <div class="topbar-actions">
+      <button
+        type="button"
+        class="theme-toggle toggle-flat"
+        id="btnThemeToggle"
+        data-theme-toggle="true"
+        data-state="dark"
+        aria-label="切换白天 / 夜间模式"
+        title="切换白天 / 夜间模式"
+        data-i18n-aria-label="theme.toggle_title"
+        data-i18n-title="theme.toggle_title"
+      >
+        <svg class="flat-bg" viewBox="0 0 54 28" fill="none" aria-hidden="true">
+          <g class="flat-day-cloud">
+            <path d="M31.5 20.2h13.2a3.3 3.3 0 0 0 .32-6.58 4.7 4.7 0 0 0-9.05-1.25 3.45 3.45 0 0 0-4.47 7.83Z" fill="#ffffff" stroke="#bfdbfe" stroke-width="0.75"/>
+          </g>
+          <g class="flat-night-cloud">
+            <circle cx="11.2" cy="8.2" r="1.05" fill="#cbd5e1"/>
+            <circle cx="17.8" cy="10.0" r="0.8" fill="#94a3b8"/>
+            <circle cx="22.4" cy="7.4" r="0.65" fill="#64748b"/>
+            <path d="M8.5 20.8h11.6a2.9 2.9 0 0 0 .28-5.78 4.1 4.1 0 0 0-7.88-1.1 3.0 3.0 0 0 0-4.0 6.88Z" fill="#334155"/>
+          </g>
+        </svg>
+        <span class="flat-thumb" aria-hidden="true">
+          <svg class="flat-sun" viewBox="0 0 20 20">
+            <circle cx="10" cy="10" r="8.2" fill="#f59e0b"/>
+            <circle cx="10" cy="10" r="5.8" fill="#fbbf24"/>
+          </svg>
+          <svg class="flat-moon" viewBox="0 0 20 20">
+            <path d="M15.4 12.6A6.5 6.5 0 0 1 7.4 4.6a6.8 6.8 0 1 0 8 8Z" fill="#e2e8f0"/>
+          </svg>
+        </span>
+      </button>
+      <button class="btn btn-logs" id="btnActivityLogs" title="查看活动日志" data-i18n-title="topbar.logs_title">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
+        <span data-i18n="topbar.logs">日志</span>
+      </button>
+      <button class="btn btn-settings" id="btnSettings" type="button" title="设置" data-i18n-title="topbar.settings_title">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        <span data-i18n="topbar.settings">设置</span>
+      </button>
+      <button class="btn" id="btnClearCompleted" data-i18n="topbar.clear_completed">清除已完成</button>
+      <button class="btn btn-primary" id="btnAddVideo" data-i18n="topbar.add_files">+ 添加文件</button>
+    </div>
+  </header>
+
+  <!-- 主队列视图 -->
+  <div id="queueView" class="queue-view">
+    <main class="main-container">
+      <!-- 可关闭跳过通知条 -->
+      <div id="skipBanner" class="skip-banner hidden" role="status">
+        <div class="skip-banner-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+          <div id="skipBannerText" class="skip-banner-text"></div>
+        </div>
+        <button class="btn btn-sm btn-ghost" id="btnCloseSkip" aria-label="关闭通知" data-i18n-aria-label="queue.close_skip_banner">×</button>
+      </div>
+
+      <!-- 主队列卡片 -->
+      <section class="queue-card" aria-label="视频处理队列" data-i18n-aria-label="queue.aria_label">
+        <div class="queue-header">
+          <div class="queue-header-left">
+            <span class="queue-title" data-i18n="queue.title">处理队列</span>
+            <span class="queue-hint" data-i18n="queue.hint">将本地视频、图片或文件夹直接拖入窗口添加</span>
+          </div>
+          <div class="queue-header-right">
+            <span class="queue-count tabular" id="queueCount">共 0 个视频</span>
+          </div>
+        </div>
+
+        <div id="queueTableHead" class="queue-table-head hidden">
+          <div></div>
+          <div data-i18n="queue.col_file">文件</div>
+          <div data-i18n="queue.col_spec">规格</div>
+          <div data-i18n="queue.col_reuse">帧复用率</div>
+          <div data-i18n="queue.col_status">状态</div>
+          <div style="text-align:right;" data-i18n="queue.col_actions">操作</div>
+        </div>
+
+        <div class="queue-scroll-wrap">
+          <div class="edge-glow edge-glow-top" id="edgeGlowTop"></div>
+          <div class="edge-glow edge-glow-bottom" id="edgeGlowBottom"></div>
+          <div id="queueList" class="queue-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 极简底部控制栏 -->
+    <footer class="bottombar">
+      <div class="batch-progress">
+        <div class="batch-top">
+          <span class="batch-label tabular" id="batchLabel">已完成 0 / 0 个视频</span>
+          <span class="batch-counts tabular" id="batchCounts"></span>
+        </div>
+        <div class="batch-track">
+          <div class="batch-fill" id="batchFill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="global-actions">
+        <button class="btn btn-amber hidden" id="btnGlobalPause" data-i18n="bottombar.pause_all">全部暂停</button>
+        <button class="btn btn-primary hidden" id="btnGlobalResume" data-i18n="bottombar.resume_all">继续处理</button>
+        <button class="btn btn-danger-outline" id="btnGlobalCancel" data-i18n="bottombar.cancel_all">全部取消</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 帧复用检查工作台视图 -->
+  <section id="reviewView" class="review-view" aria-label="帧复用检查工作台" data-i18n-aria-label="review.aria_label">
+    <!-- 顶栏 -->
+    <header class="rv-topbar">
+      <div class="rv-topbar-left">
+        <div class="rv-title-group pywebview-drag-region" data-window-drag="true">
+          <span id="rvTitle" class="rv-title">—</span>
+          <span id="rvSubtitle" class="rv-subtitle tabular">—</span>
+        </div>
+        <span id="rvLockBadge" class="rv-lock-badge pywebview-drag-region hidden" data-window-drag="true">
+          <span class="rv-lock-dot"></span>
+          <span data-i18n="review.locked_badge">已锁定 · 等待超分</span>
+        </span>
+      </div>
+      <div class="topbar-drag-spacer pywebview-drag-region" data-window-drag="true" aria-hidden="true"></div>
+      <div class="rv-topbar-right">
+        <button
+          type="button"
+          class="theme-toggle toggle-flat"
+          id="btnRvThemeToggle"
+          data-theme-toggle="true"
+          data-state="dark"
+          aria-label="切换白天 / 夜间模式"
+          title="切换白天 / 夜间模式"
+        >
+          <svg class="flat-bg" viewBox="0 0 54 28" fill="none" aria-hidden="true">
+            <g class="flat-day-cloud">
+              <path d="M31.5 20.2h13.2a3.3 3.3 0 0 0 .32-6.58 4.7 4.7 0 0 0-9.05-1.25 3.45 3.45 0 0 0-4.47 7.83Z" fill="#ffffff" stroke="#bfdbfe" stroke-width="0.75"/>
+            </g>
+            <g class="flat-night-cloud">
+              <circle cx="11.2" cy="8.2" r="1.05" fill="#cbd5e1"/>
+              <circle cx="17.8" cy="10.0" r="0.8" fill="#94a3b8"/>
+              <circle cx="22.4" cy="7.4" r="0.65" fill="#64748b"/>
+              <path d="M8.5 20.8h11.6a2.9 2.9 0 0 0 .28-5.78 4.1 4.1 0 0 0-7.88-1.1 3.0 3.0 0 0 0-4.0 6.88Z" fill="#334155"/>
+            </g>
+          </svg>
+          <span class="flat-thumb" aria-hidden="true">
+            <svg class="flat-sun" viewBox="0 0 20 20">
+              <circle cx="10" cy="10" r="8.2" fill="#f59e0b"/>
+              <circle cx="10" cy="10" r="5.8" fill="#fbbf24"/>
+            </svg>
+            <svg class="flat-moon" viewBox="0 0 20 20">
+              <path d="M15.4 12.6A6.5 6.5 0 0 1 7.4 4.6a6.8 6.8 0 1 0 8 8Z" fill="#e2e8f0"/>
+            </svg>
+          </span>
+        </button>
+        <button class="btn btn-sm rv-btn-confirm" id="btnRvConfirm" type="button">
+          <span id="btnRvConfirmIcon">▶</span>
+          <span id="btnRvConfirmText" data-i18n="review.btn_start">开始超分</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主体双栏 -->
+    <div class="rv-body">
+      <!-- 左侧：主预览画布 + 播控条 -->
+      <main class="rv-preview-col">
+        <div class="rv-stage" id="rvMainStage">
+          <div class="rv-canvas-box" id="rvCanvasBox">
+            <canvas id="rvMainCanvas" width="960" height="540" class="rv-canvas"></canvas>
+            <div class="rv-overlay-badges">
+              <span id="rvBadgeStatus" class="rv-badge rv-badge-infer tabular">#0 · 需超分</span>
+              <span id="rvBadgeManual" class="rv-badge rv-badge-manual hidden" data-i18n="review.badge_manual">手动修改</span>
+              <span id="rvBadgeCompareRep" class="rv-badge rv-badge-compare hidden" data-i18n="review.badge_compare_default">正在对比参考帧</span>
+            </div>
+            <div id="rvFrameLoading" class="rv-frame-loading hidden" data-i18n="review.frame_loading">解码中…</div>
+          </div>
+        </div>
+
+        <div class="rv-transport">
+          <div class="rv-transport-btns">
+            <button class="btn btn-sm" id="btnRvPrev" type="button" title="上一帧 (←)" data-i18n="review.prev_frame" data-i18n-title="review.prev_frame_title">← 上一帧</button>
+            <button class="btn btn-sm rv-btn-play" id="btnRvPlayPause" type="button" title="播放/暂停 (Space)" data-i18n="review.play" data-i18n-title="review.play_title">▶ 播放</button>
+            <button class="btn btn-sm" id="btnRvNext" type="button" title="下一帧 (→)" data-i18n="review.next_frame" data-i18n-title="review.next_frame_title">下一帧 →</button>
+            <button class="btn btn-sm rv-btn-rep" id="btnRvHoldRep" type="button" title="按住查看当前帧对应的参考帧 (R)" data-i18n="review.hold_rep" data-i18n-title="review.hold_rep_title">R 对比参考帧</button>
+          </div>
+          <div id="rvTransportCounter" class="rv-transport-counter tabular">0 / 0 · 参考 #0</div>
+          <div class="rv-transport-hints">
+            <span><span class="kbd">←</span><span class="kbd">→</span> <span data-i18n="review.hint_step">步进</span></span>
+            <span><span class="kbd">Space</span> <span data-i18n="review.hint_play">播放</span></span>
+            <span><span class="kbd">R</span> <span data-i18n="review.hint_rep">参考帧</span></span>
+          </div>
+        </div>
+      </main>
+
+      <!-- 右侧：3 张紧凑控制卡片 -->
+      <aside class="rv-sidebar">
+        <!-- 卡片 1：判重阈值（宽松度 + 上下帧系数 k） -->
+        <section class="rv-card rv-card-compact">
+          <div class="rv-card-head">
+            <div class="rv-card-head-left">
+              <h2 class="rv-card-title" data-i18n="review.card_threshold">判重阈值</h2>
+              <button
+                id="rvBtnThresholdHelp"
+                class="threshold-help-btn"
+                type="button"
+                aria-haspopup="dialog"
+                aria-controls="thresholdHelpModal"
+                aria-label="判重阈值参数说明"
+                title="参数说明"
+                data-i18n-aria-label="preset.threshold_help_aria"
+                data-i18n-title="preset.help_title"
+              >?</button>
+            </div>
+            <button id="rvBtnResetThresholds" class="slider-reset-btn hidden" type="button" title="恢复默认值 (30 / 0.50)" data-i18n="preset.reset_thresholds" data-i18n-title="preset.reset_thresholds_title">重置 30/0.5</button>
+          </div>
+          <div class="rv-slider-wrap">
+            <div class="rv-slider-top">
+              <span class="rv-dim"><span data-i18n="preset.tolerance">宽松度</span> <span class="rv-param-sym">(S)</span></span>
+              <span id="rvLoosenessVal" class="rv-looseness-num tabular">30</span>
+            </div>
+            <input id="rvLoosenessSlider" type="range" min="0" max="100" step="1" value="30" class="rv-slider" style="--pct: 30%;" />
+            <div class="rv-slider-ticks tabular">
+              <span data-i18n="preset.tick_less_reuse">← 越少复用 (0)</span>
+              <span data-i18n="preset.tick_more_reuse">越多复用 → (100)</span>
+            </div>
+          </div>
+          <div class="slider-divider"></div>
+          <div class="rv-slider-wrap">
+            <div class="rv-slider-top">
+              <span class="rv-dim"><span data-i18n="preset.neighbor_factor">上下帧系数</span> <span class="rv-param-sym">(k)</span></span>
+              <span id="rvSlowRatioVal" class="rv-slow-num tabular">0.5 × 30 = 15</span>
+            </div>
+            <input id="rvSlowRatioSlider" type="range" min="0.1" max="1" step="0.01" value="0.5" class="rv-slider range-slow" style="--pct: 44.44%;" />
+            <div class="rv-slider-ticks tabular">
+              <span data-i18n="preset.tick_stricter">0.10 · 更严</span>
+              <span data-i18n="preset.tick_prev_only">仅上一帧 · 1.00</span>
+            </div>
+          </div>
+          <div id="rvRecalcState" class="rv-recalc-state hidden" data-i18n="review.syncing">正在同步…</div>
+        </section>
+
+        <!-- 卡片 2：复用帧统计 -->
+        <section class="rv-card">
+          <div class="rv-card-head">
+            <h2 class="rv-card-title" data-i18n="review.card_stats">复用帧统计</h2>
+            <span id="rvStatManual" class="rv-manual-count tabular hidden">手动修改 0 帧</span>
+          </div>
+          <div class="rv-stat-hero">
+            <span id="rvStatReusePct" class="rv-stat-pct tabular">0.0%</span>
+            <span id="rvStatInferWrap" class="rv-stat-sub tabular">需超分 <strong id="rvStatInferTop" class="rv-c-blue">0</strong> 帧</span>
+          </div>
+          <div class="rv-stat-bar">
+            <div id="rvStatBarReuse" class="rv-bar-reuse" style="width: 0%;"></div>
+            <div id="rvStatBarInfer" class="rv-bar-infer" style="width: 100%;"></div>
+          </div>
+          <div class="rv-stat-foot tabular">
+            <span><span data-i18n="review.stat_reusable">可复用</span> <strong id="rvStatReuseNum" class="rv-c-teal">0</strong></span>
+            <span><span data-i18n="review.stat_total">总计</span> <strong id="rvStatTotalNum" class="rv-c-text">0</strong></span>
+          </div>
+        </section>
+
+        <!-- 卡片 3：当前帧指标 -->
+        <section class="rv-card rv-card-grow">
+          <div class="rv-card-head">
+            <h2 class="rv-card-title" data-i18n="review.card_metrics">当前帧指标</h2>
+            <span id="rvCurStatusPill" class="rv-mini-pill rv-mini-infer" data-i18n="review.pill_infer">需超分</span>
+          </div>
+          <div class="rv-mae-table rv-mae-table-2 tabular">
+            <div class="rv-mae-row rv-mae-head">
+              <span data-i18n="review.col_compare">对比项</span>
+              <span class="text-right" data-i18n="review.col_diff_score">差异分数</span>
+            </div>
+            <div class="rv-mae-row rv-mae-border">
+              <span class="rv-dim" data-i18n="review.vs_prev">vs 上一帧</span>
+              <span id="rvScorePrev" class="text-right rv-fw-med">—</span>
+            </div>
+            <div class="rv-mae-row rv-mae-border">
+              <span class="rv-dim" data-i18n="review.vs_next">vs 下一帧</span>
+              <span id="rvScoreNext" class="text-right rv-fw-med">—</span>
+            </div>
+            <div class="rv-mae-row">
+              <span class="rv-dim" data-i18n="review.min_adj">min(上一帧, 下一帧)</span>
+              <span id="rvScoreMinAdj" class="text-right rv-fw-med rv-c-sky">—</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- 底部时间轴：状态条 + 上下双差异分数曲线 + 底部区间滚动条 -->
+    <section class="rv-timeline-panel" id="rvTimelinePanel" aria-label="时间轴与批量修改工具" data-i18n-aria-label="review.timeline_aria">
+      <div class="rv-tl-toolbar">
+        <div class="rv-tl-left">
+          <button id="rvToolPointer" class="tool-btn active-pointer" type="button" title="浏览指针：拖动状态条或曲线区快速预览，底部滑条平移或缩放视口 (V)" data-i18n-title="review.tool_pointer_title">
+            <span class="kbd">V</span><span data-i18n="review.tool_pointer">浏览指针</span>
+          </button>
+          <button id="rvToolInfer" class="tool-btn" type="button" title="在色带上按下水平拖拽，批量设为超分 (B)" data-i18n-title="review.tool_infer_title">
+            <span class="kbd">B</span><span data-i18n="review.tool_infer">设为超分</span>
+          </button>
+          <button id="rvToolReuse" class="tool-btn" type="button" title="在色带上按下水平拖拽，批量设为复用 (G)" data-i18n-title="review.tool_reuse_title">
+            <span class="kbd">G</span><span data-i18n="review.tool_reuse">设为复用</span>
+          </button>
+          <button id="rvToolErase" class="tool-btn" type="button" title="在色带上按下水平拖拽，清除手动修改 (E)" data-i18n-title="review.tool_erase_title">
+            <span class="kbd">E</span><span data-i18n="review.tool_erase">清除修改</span>
+          </button>
+          <div class="rv-tl-sep"></div>
+          <button id="rvBtnUndo" class="tool-btn" type="button" disabled title="撤销 (Ctrl+Z)" data-i18n-title="review.btn_undo_title">
+            <span data-i18n="review.btn_undo">↩ 撤销</span>
+          </button>
+          <button id="rvBtnRedo" class="tool-btn" type="button" disabled title="重做 (Ctrl+Shift+Z)" data-i18n-title="review.btn_redo_title">
+            <span data-i18n="review.btn_redo">↪ 重做</span>
+          </button>
+          <button id="rvBtnResetOverrides" class="tool-btn" type="button" disabled title="清空所有手动修改并恢复自动判重" data-i18n-title="review.btn_reset_auto_title">
+            <span data-i18n="review.btn_reset_auto">恢复自动</span>
+          </button>
+        </div>
+
+        <div class="rv-tl-right">
+          <div class="rv-legend">
+            <span class="rv-legend-item"><span class="rv-dot rv-dot-infer"></span><span data-i18n="review.legend_infer">需超分</span></span>
+            <span class="rv-legend-item"><span class="rv-dot rv-dot-reuse"></span><span data-i18n="review.legend_reuse">可复用</span></span>
+            <span class="rv-legend-item"><span class="rv-dot rv-dot-manual"></span><span data-i18n="review.legend_manual">手动修改</span></span>
+          </div>
+          <div class="rv-zoom-group tabular">
+            <span id="rvZoomLabel" class="rv-zoom-label">0–0</span>
+            <button id="rvBtnZoomOut" class="rv-mini-btn" type="button" title="缩小时间轴" data-i18n-title="review.zoom_out_title">−</button>
+            <button id="rvBtnZoomIn" class="rv-mini-btn" type="button" title="放大时间轴" data-i18n-title="review.zoom_in_title">+</button>
+            <button id="rvBtnZoomReset" class="rv-mini-btn" type="button" title="显示全片" data-i18n="review.zoom_reset" data-i18n-title="review.zoom_reset_title">全片</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="rvTimelineWrap" class="rv-timeline-wrap">
+        <canvas id="rvStripCanvas" class="rv-strip-canvas"></canvas>
+        <canvas id="rvCurveCanvas" class="rv-curve-canvas"></canvas>
+        <div id="rvTimelineTooltip" class="rv-tooltip hidden tabular"></div>
+      </div>
+
+      <div id="rvRangeBar" class="rv-range-bar" aria-label="时间轴区间滚动条" data-i18n-aria-label="review.range_bar_aria">
+        <div id="rvRangeTrack" class="rv-range-track">
+          <div id="rvRangeThumb" class="rv-range-thumb" style="left: 0%; width: 100%;">
+            <div class="rv-range-handle rv-range-handle-l" data-range-handle="left" title="拖动调整左边界" data-i18n-title="review.range_left_title"></div>
+            <div class="rv-range-grip" data-range-handle="move" title="拖动平移视口" data-i18n-title="review.range_move_title"></div>
+            <div class="rv-range-handle rv-range-handle-r" data-range-handle="right" title="拖动调整右边界" data-i18n-title="review.range_right_title"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+</div>
+
+<!-- 全局拖放蒙层 -->
+<div id="dropOverlay" class="drop-overlay">
+  <div class="drop-box">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1"/>
+    </svg>
+    <div class="drop-title" data-i18n="drop.title">松开以添加视频或图片</div>
+    <div class="drop-desc" data-i18n="drop.desc">直接处理本地文件，无需上传</div>
+  </div>
+</div>
+
+<!-- 添加 / 修改视频预设弹窗 -->
+<div id="presetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="presetModalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="presetModalTitle" data-i18n="preset.title_default">添加视频预设配置</span>
+      <button class="btn btn-sm btn-ghost" data-close="presetModal" aria-label="关闭" data-i18n-aria-label="common.close">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="presetNotice" class="notice notice-amber hidden"></div>
+
+      <div id="presetFilesWrap" class="hidden preset-files-wrap">
+        <div class="preset-files-head">
+          <div class="field-label"><span id="presetFilesCount">将应用于 0 个视频</span></div>
+          <span id="presetFilesHint" class="preset-files-hint hidden" data-i18n="preset.files_hint_files">点击视频框可单独设置预设</span>
+        </div>
+        <div class="file-chips" id="presetFileChips"></div>
+      </div>
+
+      <div id="presetEditScopeBar" class="preset-scope-bar hidden">
+        <span class="preset-scope-text">
+          <span data-i18n="preset.scope_editing">正在单独设置：</span><strong id="presetEditScopeName">—</strong>
+        </span>
+        <div class="preset-scope-actions">
+          <button type="button" class="btn btn-sm btn-ghost preset-scope-btn hidden" id="btnResetVideoPreset" data-i18n="preset.scope_reset">恢复统一预设</button>
+          <button type="button" class="btn btn-sm preset-scope-btn" id="btnBackToSharedPreset" data-i18n="preset.scope_back">返回统一设置</button>
+        </div>
+      </div>
+
+      <div class="form-grid-3 form-grid-model">
+        <div class="field">
+          <span class="field-label" id="optModelLabel" data-i18n="preset.model">模型</span>
+          <div class="model-picker" id="modelPicker">
+            <select id="optModel" class="select model-picker-native" aria-labelledby="optModelLabel" tabindex="-1" aria-hidden="true"></select>
+            <button
+              type="button"
+              id="optModelTrigger"
+              class="select model-picker-trigger"
+              aria-labelledby="optModelLabel"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="optModelMenu"
+            >
+              <span class="model-picker-value" id="optModelValue"></span>
+              <svg class="model-picker-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 4.5L6 7.5L9 4.5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label" id="optScaleLabel" data-i18n="preset.scale">放大倍率</span>
+          <select id="optScale" class="select" aria-labelledby="optScaleLabel"></select>
+        </div>
+        <div class="field">
+          <span class="field-label" id="optNoiseLabel" data-i18n="preset.noise">降噪等级</span>
+          <select id="optNoise" class="select" aria-labelledby="optNoiseLabel"></select>
+        </div>
+      </div>
+
+      <div class="field" id="strategyField">
+        <label class="field-label" data-i18n="preset.frame_reuse">帧复用</label>
+        <div class="segmented" id="strategyGroup">
+          <button type="button" class="seg-btn" data-val="reuse" data-i18n="preset.reuse_enable">启用帧复用</button>
+          <button type="button" class="seg-btn" data-val="off" data-i18n="preset.reuse_off">关闭</button>
+        </div>
+      </div>
+
+      <div class="slider-panel" id="sliderPanel">
+        <div class="slider-panel-head">
+          <div class="slider-panel-head-left">
+            <span class="slider-panel-label" data-i18n="preset.threshold_params">判重阈值参数</span>
+            <button
+              id="btnThresholdHelp"
+              class="threshold-help-btn"
+              type="button"
+              aria-haspopup="dialog"
+              aria-controls="thresholdHelpModal"
+              aria-label="判重阈值参数说明"
+              title="参数说明"
+              data-i18n-aria-label="preset.threshold_help_aria"
+              data-i18n-title="preset.help_title"
+            >?</button>
+          </div>
+          <button id="btnResetPresetThresholds" class="slider-reset-btn hidden" type="button" title="恢复默认值 (30 / 0.50)" data-i18n="preset.reset_thresholds" data-i18n-title="preset.reset_thresholds_title">重置 30/0.5</button>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top">
+            <span class="slider-title" data-i18n="preset.tolerance">宽松度</span>
+            <span class="slider-val tabular" id="strictnessVal">30</span>
+          </div>
+          <input id="optStrictness" type="range" min="0" max="100" step="1" value="30" class="neutral-range" style="--pct: 30%;" />
+          <div class="slider-ticks tabular">
+            <span data-i18n="preset.tick_less_reuse">← 越少复用 (0)</span>
+            <span data-i18n="preset.tick_more_reuse">越多复用 → (100)</span>
+          </div>
+        </div>
+
+        <div class="slider-divider"></div>
+
+        <div class="slider-group">
+          <div class="slider-top">
+            <span class="slider-title" data-i18n="preset.neighbor_factor">上下帧系数</span>
+            <span class="slider-val slider-val-slow tabular" id="slowRatioVal">0.50</span>
+          </div>
+          <input id="optSlowRatio" type="range" min="0.1" max="1" step="0.01" value="0.5" class="neutral-range range-slow" style="--pct: 44.44%;" />
+          <div class="slider-ticks slider-ticks-rel tabular">
+            <span data-i18n="preset.tick_stricter">0.10 · 更严</span>
+            <span class="tick-default-k tick-default-k-modal">0.50</span>
+            <span data-i18n="preset.tick_prev_only">仅上一帧 · 1.00</span>
+          </div>
+        </div>
+
+        <div class="slider-divider"></div>
+
+        <div class="skip-review-row" id="skipReviewRow">
+          <div class="check-row check-row-inline">
+            <input type="checkbox" id="optSkipReview" aria-labelledby="optSkipReviewLabel" />
+            <span class="check-title" id="optSkipReviewLabel" data-i18n="preset.skip_review">不进行复查</span>
+          </div>
+          <button
+            id="btnSkipReviewHelp"
+            class="threshold-help-btn"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="skipReviewHelpModal"
+            aria-label="不进行复查说明"
+            title="不进行复查说明"
+            data-i18n-aria-label="preset.skip_review_help_aria"
+            data-i18n-title="preset.skip_review_help_aria"
+          >?</button>
+        </div>
+      </div>
+
+      <details class="adv-box" id="advBox">
+        <summary data-i18n="preset.encoding_settings">编码设置</summary>
+        <div class="adv-body">
+          <div class="form-grid-2">
+            <div class="field">
+              <span class="field-label" id="optFormatLabel" data-i18n="preset.video_format">视频格式</span>
+              <select id="optFormat" class="select" aria-labelledby="optFormatLabel">
+                <option value="mp4">MP4</option>
+                <option value="mkv">MKV</option>
+                <option value="mov">MOV</option>
+                <option value="m4v">M4V</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field-label" id="optCodecLabel" data-i18n="preset.encoder">编码器</span>
+              <select id="optCodec" class="select" aria-labelledby="optCodecLabel">
+                <option value="h264_nvenc" data-i18n="preset.encoder_nvenc">硬编（NVENC）</option>
+                <option value="libx264" data-i18n="preset.encoder_cpu">CPU 编码</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="optQuality" id="optQualityLabel" data-i18n="preset.quality_cq">画质 CQ</label>
+              <input id="optQuality" type="number" min="1" max="51" class="input tabular" value="20" />
+            </div>
+            <div class="field">
+              <span class="field-label" id="optPresetLabel" data-i18n="preset.encoding_preset">编码预设</span>
+              <select id="optPreset" class="select" aria-labelledby="optPresetLabel"></select>
+            </div>
+          </div>
+          <div id="codecWarnHint" class="field-hint warn hidden"></div>
+        </div>
+      </details>
+    </div>
+    <div class="modal-footer">
+      <span class="modal-footer-note" data-i18n="preset.footer_note_default">保存后自动记忆为默认预设</span>
+      <div class="modal-footer-right">
+        <button class="btn" data-close="presetModal" data-i18n="common.cancel">取消</button>
+        <button class="btn btn-primary" id="btnSavePreset" data-i18n="preset.btn_add_to_queue">添加到队列</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 判重阈值参数说明弹窗 -->
+<div id="thresholdHelpModal" class="modal-backdrop modal-backdrop-top" role="dialog" aria-modal="true" aria-labelledby="thresholdHelpModalTitle">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <span class="modal-title" id="thresholdHelpModalTitle" data-i18n="help.threshold_title">判重阈值参数说明</span>
+      <button class="btn btn-sm btn-ghost" data-close="thresholdHelpModal" aria-label="关闭" data-i18n-aria-label="common.close">×</button>
+    </div>
+    <div class="modal-body threshold-help-body">
+      <p class="th-help-intro" data-i18n="help.threshold_intro">视频压缩自带细微噪点，看似静止的画面也会有轻微数值波动，这两个参数用来区分「噪点」和「真实变化」：</p>
+      <div class="th-help-items">
+        <div class="th-help-item th-help-item-main">
+          <div class="th-help-title" data-i18n="help.tolerance_title">宽松度（主阈值）</div>
+          <p class="th-help-desc" data-i18n="help.tolerance_desc">判定当前帧与上一帧是否不同的门槛。数值越高，越容忍噪点、复用越多（更省时），但可能漏掉细微变化；越低则越保守。设为 0 则仅与上一帧完全相同时才会被复用。</p>
+        </div>
+        <div class="th-help-item th-help-item-slow">
+          <div class="th-help-title" data-i18n="help.neighbor_title">上下帧系数</div>
+          <p class="th-help-desc"><span data-i18n="help.neighbor_desc_before">专门捕捉镜头缓推、明暗渐变等连续缓动。缓动单帧变化小，容易被主阈值漏掉；只要当前帧与前、后帧的变化同时超过 </span><span class="th-help-formula" data-i18n="help.neighbor_formula">系数 × 宽松度</span><span data-i18n="help.neighbor_desc_after">，就会触发超分——既不漏缓动，又不会因直接调低阈值而误算静止噪点。设为 1 则相当于不启用上下帧判断。</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer modal-footer-end">
+      <button class="btn btn-primary" data-close="thresholdHelpModal" data-i18n="common.got_it">知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- 不进行复查说明弹窗 -->
+<div id="skipReviewHelpModal" class="modal-backdrop modal-backdrop-top" role="dialog" aria-modal="true" aria-labelledby="skipReviewHelpModalTitle">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <span class="modal-title" id="skipReviewHelpModalTitle" data-i18n="help.skip_review_title">不进行复查说明</span>
+      <button class="btn btn-sm btn-ghost" data-close="skipReviewHelpModal" aria-label="关闭" data-i18n-aria-label="common.close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-text" data-i18n="help.skip_review_desc">若已确认在当前系数下，所有具有真实变化的帧均不会被跳过，则建议勾选；此时逐帧判重、超分以及编码将同步进行，以进一步节省时间。</div>
+    </div>
+    <div class="modal-footer modal-footer-end">
+      <button class="btn btn-primary" data-close="skipReviewHelpModal" data-i18n="common.got_it">知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- 临时目录说明弹窗 -->
+<div id="tempDirHelpModal" class="modal-backdrop modal-backdrop-top" role="dialog" aria-modal="true" aria-labelledby="tempDirHelpModalTitle">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <span class="modal-title" id="tempDirHelpModalTitle" data-i18n="help.temp_dir_title">临时目录说明</span>
+      <button class="btn btn-sm btn-ghost" data-close="tempDirHelpModal" aria-label="关闭" data-i18n-aria-label="common.close">×</button>
+    </div>
+    <div class="modal-body threshold-help-body">
+      <div class="th-help-items">
+        <div class="th-help-item th-help-item-main">
+          <div class="th-help-title" data-i18n="help.temp_dir_purpose_title">用途说明</div>
+          <p class="th-help-desc" data-i18n="help.temp_dir_purpose_desc">用于存放帧复用检查缓存、帧率转换中间文件与超分进度存档，任务完成后会自动清理。</p>
+        </div>
+        <div class="th-help-item th-help-item-slow">
+          <div class="th-help-title" data-i18n="help.temp_dir_space_title">预留空间参考</div>
+          <p class="th-help-desc" data-i18n="help.temp_dir_space_desc">常规短视频建议预留 20 GB 以上；2 小时 1080p60 等超长高帧率超分任务建议预留 120–150 GB 以上，若临时目录与输出目录在同一块磁盘则更需留足余量。</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer modal-footer-end">
+      <button class="btn btn-primary" data-close="tempDirHelpModal" data-i18n="common.got_it">知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- 取消二次确认弹窗 -->
+<div id="cancelModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <span class="modal-title" id="cancelModalTitle" data-i18n="cancel.title_default">确认取消任务？</span>
+      <button class="btn btn-sm btn-ghost" data-close="cancelModal" aria-label="关闭" data-i18n-aria-label="common.close">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="cancelModalDesc" class="modal-text"></div>
+    </div>
+    <div class="modal-footer modal-footer-end">
+      <button class="btn" data-close="cancelModal" data-i18n="common.back">返回</button>
+      <button class="btn btn-danger" id="btnConfirmCancel" data-i18n="cancel.confirm">确认取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 错误详情弹窗 -->
+<div id="errorModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal modal-md">
+    <div class="modal-header">
+      <span class="modal-title" data-i18n="errorModal.title">处理失败详情</span>
+      <button class="btn btn-sm btn-ghost" data-close="errorModal" aria-label="关闭" data-i18n-aria-label="common.close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="error-summary-box">
+        <div class="error-summary-head">
+          <span class="error-stage-pill hidden" id="errorModalStage"></span>
+        </div>
+        <div class="error-reason-text" id="errorModalReason"></div>
+        <details class="log-detail-box hidden" id="errorModalDetailWrap">
+          <summary data-i18n="errorModal.detail_summary">技术详情</summary>
+          <pre class="error-pre error-detail-pre" id="errorModalDetail"></pre>
+        </details>
+      </div>
+      <div class="field">
+        <span class="field-label" data-i18n="errorModal.file_path">文件路径</span>
+        <div class="file-chip" id="errorModalPath"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="btnErrorViewLogs" data-i18n="errorModal.view_logs">查看日志</button>
+      <div class="modal-footer-right">
+        <button class="btn" id="btnErrorEdit" data-i18n="errorModal.edit_config">修改配置</button>
+        <button class="btn btn-primary" id="btnErrorRetry" data-i18n="errorModal.retry">重试</button>
+        <button class="btn" data-close="errorModal" data-i18n="common.close">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 关闭保护弹窗 -->
+<div id="exitModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" data-i18n="exitModal.title">仍有任务正在运行</span>
+      <button class="btn btn-sm btn-ghost" data-close="exitModal" aria-label="返回" data-i18n-aria-label="common.back">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-text" data-i18n="exitModal.desc">当前有帧检查或超分任务正在运行。退出前会安全停止后台处理并释放显存。</div>
+    </div>
+    <div class="modal-footer modal-footer-stack">
+      <button class="btn" data-close="exitModal" data-i18n="common.back">返回</button>
+      <button class="btn btn-danger-outline" id="btnExitCancelTasks" data-i18n="exitModal.cancel_and_exit">取消任务并退出</button>
+      <button class="btn btn-amber" id="btnExitPauseTasks" data-i18n="exitModal.pause_and_exit">暂停并保存进度后退出</button>
+    </div>
+  </div>
+</div>
+
+<!-- 帧复查关闭确认弹窗 -->
+<div id="reviewCancelModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" data-i18n="reviewCancel.title">是否直接开始超分？</span>
+      <button class="btn btn-sm btn-ghost" data-close="reviewCancelModal" aria-label="关闭" data-i18n-aria-label="common.close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-text" data-i18n="reviewCancel.desc">当前复查期间已修改阈值参数或手动修改。若未选择直接开始超分，关闭后将默认保存并记住此次更改。</div>
+    </div>
+    <div class="modal-footer modal-footer-stack">
+      <button class="btn" data-close="reviewCancelModal" data-i18n="reviewCancel.continue">继续复查</button>
+      <button class="btn" id="btnSaveOnlyCloseReview" data-i18n="reviewCancel.save_close">保存并关闭</button>
+      <button class="btn rv-btn-confirm" id="btnSaveAndCloseReview" data-i18n="reviewCancel.save_start">保存并开始超分</button>
+    </div>
+  </div>
+</div>
+
+<!-- 浏览器模式手动输入路径兜底弹窗 -->
+<div id="manualPathModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <span class="modal-title" data-i18n="manualPath.title">输入本地视频或文件夹路径</span>
+      <button class="btn btn-sm btn-ghost" data-close="manualPathModal" aria-label="关闭" data-i18n-aria-label="common.close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-note" data-i18n="manualPath.note">当前无法直接打开系统文件选择框，请粘贴文件或文件夹的完整路径（每行一个）：</div>
+      <textarea id="manualPathsInput" class="textarea" rows="4" placeholder="D:\videos\ep01.mp4&#10;D:\videos\batch_folder" data-i18n-placeholder="manualPath.placeholder"></textarea>
+    </div>
+    <div class="modal-footer modal-footer-end">
+      <button class="btn" data-close="manualPathModal" data-i18n="common.cancel">取消</button>
+      <button class="btn btn-primary" id="btnManualPathsConfirm" data-i18n="manualPath.next">下一步</button>
+    </div>
+  </div>
+</div>
+
+<!-- 完成后行为 60 秒倒计时弹窗 -->
+<div id="afterCompleteModal" class="modal-backdrop modal-backdrop-top" role="dialog" aria-modal="true" aria-labelledby="afterCompleteModalTitle">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <span class="modal-title" id="afterCompleteModalTitle" data-i18n="afterComplete.title">全部任务已完成</span>
+      <button class="btn btn-sm btn-ghost" id="btnCloseAfterComplete" type="button" aria-label="取消" data-i18n-aria-label="common.cancel">×</button>
+    </div>
+    <div class="modal-body after-complete-body">
+      <div class="after-complete-countdown tabular" id="afterCompleteSeconds">60</div>
+      <div class="modal-text" id="afterCompleteDesc"><span data-i18n="afterComplete.desc_prefix">秒后将执行：</span><strong id="afterCompleteActionLabel" data-i18n="afterComplete.action_sleep">系统睡眠</strong></div>
+    </div>
+    <div class="modal-footer modal-footer-end">
+      <button class="btn" id="btnCancelAfterComplete" type="button" data-i18n="common.cancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 应用内更新确认与进度弹窗 -->
+<div id="updateModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="updateModalTitle">
+  <div class="modal modal-sm update-modal">
+    <div class="modal-header">
+      <span class="modal-title" id="updateModalTitle" data-i18n="update.title_available">发现新版本</span>
+      <button class="btn btn-sm btn-ghost" id="btnCloseUpdateModal" type="button" aria-label="关闭" data-i18n-aria-label="common.close">×</button>
+    </div>
+
+    <div id="updateConfirmSection">
+      <div class="modal-body update-modal-body">
+        <div class="update-version-row tabular">
+          <span class="update-version-pill" id="updateCurrentVer">v0.1.0</span>
+          <span class="update-version-arrow" aria-hidden="true">→</span>
+          <span class="update-version-pill update-version-pill-new" id="updateTargetVer">v0.2.0</span>
+          <span class="update-size-label" id="updatePackageSize"></span>
+        </div>
+        <div class="update-notes-box hidden" id="updateNotesBox"></div>
+      </div>
+      <div class="modal-footer update-confirm-footer">
+        <button class="btn btn-ghost update-skip-btn" id="btnUpdateSkip" type="button" data-i18n="update.btn_skip">跳过该版本</button>
+        <div class="modal-footer-right">
+          <button class="btn" id="btnUpdateLater" type="button" data-i18n="update.btn_later">稍后</button>
+          <button class="btn btn-primary" id="btnUpdateNow" type="button" data-i18n="update.btn_update_now">立即更新</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="updateProgressSection" class="hidden">
+      <div class="modal-body update-modal-body">
+        <div class="update-status-text" id="updateStatusText" data-i18n="update.stage_downloading">正在下载更新…</div>
+        <div class="update-progress-track">
+          <div class="update-progress-fill" id="updateProgressFill" style="width: 0%;"></div>
+        </div>
+        <div class="update-progress-meta tabular" id="updateProgressMeta"></div>
+        <div class="update-error-box hidden" id="updateErrorBox">
+          <div class="update-error-msg" id="updateErrorMsg"></div>
+          <details class="log-detail-box hidden" id="updateErrorDetailWrap">
+            <summary data-i18n="errorModal.detail_summary">技术详情</summary>
+            <pre class="error-pre error-detail-pre" id="updateErrorDetail"></pre>
+          </details>
+        </div>
+      </div>
+      <div class="modal-footer modal-footer-end">
+        <button class="btn" id="btnUpdateCancel" type="button" data-i18n="common.cancel">取消</button>
+        <button class="btn hidden" id="btnUpdateErrorClose" type="button" data-i18n="common.close">关闭</button>
+        <button class="btn btn-primary hidden" id="btnUpdateRetry" type="button" data-i18n="errorModal.retry">重试</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 右侧「活动日志」抽屉 -->
+<div id="activityDrawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+<aside id="activityDrawer" class="activity-drawer" role="dialog" aria-modal="false" aria-label="活动日志" data-i18n-aria-label="logs.title" aria-hidden="true">
+  <header class="drawer-header">
+    <div class="drawer-title-wrap">
+      <span class="drawer-title" data-i18n="logs.title">活动日志</span>
+      <span class="drawer-count tabular" id="logCountLabel">0 条</span>
+    </div>
+    <button class="btn btn-sm btn-ghost" id="btnCloseDrawer" type="button" aria-label="关闭活动日志" data-i18n-aria-label="logs.close_aria">×</button>
+  </header>
+
+  <div class="drawer-toolbar">
+    <div class="drawer-seg" id="logLevelFilter" role="group" aria-label="级别筛选" data-i18n-aria-label="logs.level_aria">
+      <button type="button" class="drawer-seg-btn active" data-level="all" data-i18n="logs.level_all">全部</button>
+      <button type="button" class="drawer-seg-btn" data-level="warn_error" data-i18n="logs.level_warn_error">仅警告与报错</button>
+    </div>
+    <select id="logVideoFilter" class="select drawer-select" aria-label="按视频筛选" data-i18n-aria-label="logs.video_filter_aria">
+      <option value="" data-i18n="logs.video_all">全部视频</option>
+    </select>
+    <button class="btn btn-sm btn-ghost" id="btnClearLogs" type="button" title="仅清空此处显示，不影响磁盘日志文件" data-i18n="logs.clear_btn" data-i18n-title="logs.clear_title">清空日志</button>
+  </div>
+
+  <div id="logClearConfirm" class="drawer-confirm hidden">
+    <span data-i18n="logs.clear_confirm_text">仅清空此处显示，不影响磁盘日志文件。</span>
+    <div class="drawer-confirm-actions">
+      <button class="btn btn-sm btn-ghost" id="btnClearLogsCancel" type="button" data-i18n="common.cancel">取消</button>
+      <button class="btn btn-sm btn-danger-outline" id="btnClearLogsConfirm" type="button" data-i18n="logs.clear_confirm_btn">确认清空</button>
+    </div>
+  </div>
+
+  <div id="activityLogList" class="drawer-body"></div>
+
+  <footer class="drawer-footer">
+    <span class="drawer-footer-note" data-i18n="logs.footer_note">仅记录关键操作与报错 · 完整日志已自动保存</span>
+    <button class="btn btn-sm" id="btnOpenLogsDir" type="button">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+      <span data-i18n="logs.open_dir">打开日志目录</span>
+    </button>
+  </footer>
+</aside>
+
+<!-- 右侧「设置」抽屉 -->
+<aside id="settingsDrawer" class="activity-drawer settings-drawer" role="dialog" aria-modal="false" aria-label="设置" data-i18n-aria-label="settings.title" aria-hidden="true">
+  <header class="drawer-header">
+    <div class="drawer-title-wrap">
+      <span class="drawer-title" data-i18n="settings.title">设置</span>
+    </div>
+    <button class="btn btn-sm btn-ghost" id="btnCloseSettingsDrawer" type="button" aria-label="关闭设置" data-i18n-aria-label="settings.close_aria">×</button>
+  </header>
+
+  <div class="settings-body">
+    <div class="settings-item">
+      <div class="settings-check-row">
+        <span class="settings-label" id="settingPreventSleepLabel" data-i18n="settings.prevent_sleep">防止休眠</span>
+        <input type="checkbox" id="settingPreventSleep" aria-labelledby="settingPreventSleepLabel" />
+      </div>
+    </div>
+
+    <div class="settings-item">
+      <span class="settings-label" id="settingDeviceLabel" data-i18n="settings.device">处理显卡</span>
+      <select id="settingDevice" class="select settings-select" aria-labelledby="settingDeviceLabel">
+        <option value="auto" data-i18n="settings.device_auto">自动选择（优先独显）</option>
+      </select>
+      <div id="settingDeviceStatus" class="settings-hint hidden"></div>
+      <div id="settingDeviceHint" class="settings-hint-amber hidden"></div>
+    </div>
+
+    <div class="settings-item">
+      <span class="settings-label" id="settingAfterCompleteLabel" data-i18n="settings.after_complete">完成后行为</span>
+      <select id="settingAfterComplete" class="select settings-select" aria-labelledby="settingAfterCompleteLabel">
+        <option value="none" data-i18n="afterComplete.action_none">无操作</option>
+        <option value="exit" data-i18n="afterComplete.action_exit">关闭程序</option>
+        <option value="sleep" data-i18n="afterComplete.action_sleep">系统睡眠</option>
+        <option value="shutdown" data-i18n="afterComplete.action_shutdown">关闭电脑</option>
+      </select>
+      <div id="settingAfterCompleteHint" class="settings-hint-amber hidden" data-i18n="settings.after_complete_hint">全部完成后将弹出 60 秒倒计时，可随时取消</div>
+    </div>
+
+    <div class="settings-item">
+      <span class="settings-label" id="settingLanguageLabel" data-i18n="settings.language">语言</span>
+      <select id="settingLanguage" class="select settings-select" aria-labelledby="settingLanguageLabel">
+        <option value="zh-CN">简体中文</option>
+        <option value="zh-TW">繁體中文</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+      </select>
+    </div>
+
+    <div class="settings-item">
+      <div class="settings-label-row">
+        <span class="settings-label" data-i18n="settings.temp_dir">临时目录</span>
+        <button
+          id="btnTempDirHelp"
+          class="threshold-help-btn"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="tempDirHelpModal"
+          aria-label="临时目录说明"
+          title="临时目录说明"
+          data-i18n-aria-label="settings.temp_dir_help_aria"
+          data-i18n-title="settings.temp_dir_help_aria"
+        >?</button>
+      </div>
+      <div class="settings-path-box" id="settingTempDirPath" title="">—</div>
+      <div class="settings-dir-actions">
+        <button class="btn btn-sm" id="btnPickTempDir" type="button" data-i18n="settings.temp_dir_pick">选择目录</button>
+        <button class="btn btn-sm btn-ghost" id="btnResetTempDir" type="button" data-i18n="settings.temp_dir_reset">恢复默认</button>
+      </div>
+      <div id="settingTempDirHint" class="settings-hint-amber hidden" data-i18n="settings.temp_dir_locked_hint">队列中存在正在处理或等待中的任务，暂不可修改临时目录</div>
+    </div>
+
+    <div class="settings-item settings-item-divider">
+      <span class="settings-label" data-i18n="settings.update">当前版本</span>
+      <div class="settings-update-row">
+        <span class="settings-version-badge tabular" id="settingAppVersion">v0.1.0</span>
+        <button class="btn btn-sm" id="btnCheckUpdate" type="button" data-i18n="settings.check_update">检查更新</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div id="rowSplitMenu" class="row-split-menu hidden" role="menu">
+  <button type="button" class="row-split-menu-item" data-split-action="start-upscale" role="menuitem" data-i18n="actions.start_upscale">开始超分</button>
+</div>
+
+<div id="dragGhost" class="drag-ghost" aria-hidden="true"></div>
+
+<div id="toastStack" class="toast-stack"></div>
+
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

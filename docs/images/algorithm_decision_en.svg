@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+          <defs>
+            <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+              <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+            </filter>
+          </defs>
+
+          <!-- Canvas -->
+          <rect x="0.75" y="0.75" width="958.5" height="638.5" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+          <!-- Main Title -->
+          <text x="480" y="34" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0f172a">
+            Dual-Track Decision: Upper vs Prev (Main Threshold) &amp; Lower min(Prev, Next) (Slow-Motion Threshold)
+          </text>
+
+          <!-- Top Legend -->
+          <g transform="translate(104, 46)" font-size="11.5" fill="#334155">
+            <rect x="0" y="2" width="11" height="11" rx="2.5" fill="#3b82f6"/>
+            <text x="16" y="11.5">Upscale (either track ≥ threshold)</text>
+
+            <rect x="236" y="2" width="11" height="11" rx="2.5" fill="#10b981"/>
+            <text x="252" y="11.5">Reuse (both tracks &lt; threshold)</text>
+
+            <line x1="454" y1="7.5" x2="480" y2="7.5" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 3"/>
+            <text x="486" y="11.5" fill="#b45309" font-weight="600">Main S = 30</text>
+
+            <line x1="582" y1="7.5" x2="608" y2="7.5" stroke="#14b8a6" stroke-width="2" stroke-dasharray="5 3"/>
+            <text x="614" y="11.5" fill="#0f766e" font-weight="600">Slow-Motion k×S = 15</text>
+          </g>
+
+          <!-- ==================== Card ①: Static Scene + Random Noise ==================== -->
+          <g transform="translate(24, 82)">
+            <rect x="0" y="0" width="446" height="262" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" filter="url(#cardShadow)"/>
+
+            <!-- Header -->
+            <text x="14" y="22" font-size="12.5" font-weight="700" fill="#0f172a">① Static Scene + Random Noise</text>
+            <rect x="258" y="8" width="174" height="20" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+            <text x="345" y="21.5" text-anchor="middle" font-size="10" font-weight="600" fill="#047857">Both below → Reuse all</text>
+
+            <!-- Decision strip -->
+            <text x="14" y="44.5" font-size="9.5" font-weight="600" fill="#64748b">Result</text>
+            <!-- 7 frame centers x: 71.7, 127.1, 182.6, 238.0, 293.4, 348.9, 404.3 (width 42) -->
+            <rect x="50.7" y="36" width="42" height="10" rx="2.5" fill="#3b82f6"/>
+            <rect x="106.1" y="36" width="42" height="10" rx="2.5" fill="#10b981"/>
+            <rect x="161.6" y="36" width="42" height="10" rx="2.5" fill="#10b981"/>
+            <rect x="217.0" y="36" width="42" height="10" rx="2.5" fill="#10b981"/>
+            <rect x="272.4" y="36" width="42" height="10" rx="2.5" fill="#10b981"/>
+            <rect x="327.9" y="36" width="42" height="10" rx="2.5" fill="#10b981"/>
+            <rect x="383.3" y="36" width="42" height="10" rx="2.5" fill="#10b981"/>
+
+            <!-- Upper chart: vs Prev -->
+            <rect x="44" y="54" width="388" height="68" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+            <text x="52" y="67" font-size="10" font-weight="600" fill="#475569">vs Prev</text>
+            <text x="424" y="67" text-anchor="end" font-size="10" font-weight="600" fill="#d97706">Main 30</text>
+            <line x1="45" y1="88" x2="431" y2="88" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="5 3"/>
+
+            <!-- F0 1st frame -->
+            <rect x="58.7" y="102" width="26" height="16" rx="3" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
+            <text x="71.7" y="113" text-anchor="middle" font-size="9" font-weight="600" fill="#2563eb">1st</text>
+            <!-- F1=6, F2=19, F3=5, F4=7, F5=6, F6=5 -->
+            <rect x="114.1" y="112" width="26" height="6" rx="2" fill="#cbd5e1"/>
+            <text x="127.1" y="109" text-anchor="middle" font-size="9" fill="#64748b">6</text>
+
+            <rect x="169.6" y="99" width="26" height="19" rx="2" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1"/>
+            <text x="182.6" y="95.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">19</text>
+
+            <rect x="225.0" y="113" width="26" height="5" rx="2" fill="#cbd5e1"/>
+            <text x="238.0" y="110" text-anchor="middle" font-size="9" fill="#64748b">5</text>
+
+            <rect x="280.4" y="111" width="26" height="7" rx="2" fill="#cbd5e1"/>
+            <text x="293.4" y="108" text-anchor="middle" font-size="9" fill="#64748b">7</text>
+
+            <rect x="335.9" y="112" width="26" height="6" rx="2" fill="#cbd5e1"/>
+            <text x="348.9" y="109" text-anchor="middle" font-size="9" fill="#64748b">6</text>
+
+            <rect x="391.3" y="113" width="26" height="5" rx="2" fill="#cbd5e1"/>
+            <text x="404.3" y="110" text-anchor="middle" font-size="9" fill="#64748b">5</text>
+
+            <!-- Lower chart: min(Prev, Next) -->
+            <rect x="44" y="128" width="388" height="64" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+            <text x="52" y="141" font-size="10" font-weight="600" fill="#475569">min(Prev, Next)</text>
+            <text x="424" y="141" text-anchor="end" font-size="10" font-weight="600" fill="#0d9488">Slow 15</text>
+            <line x1="45" y1="165.5" x2="431" y2="165.5" stroke="#14b8a6" stroke-width="1.4" stroke-dasharray="5 3"/>
+
+            <text x="71.7" y="183" text-anchor="middle" font-size="11" fill="#94a3b8">—</text>
+
+            <rect x="114.1" y="179" width="26" height="9" rx="2" fill="#cbd5e1"/>
+            <text x="127.1" y="176" text-anchor="middle" font-size="9" fill="#64748b">6</text>
+
+            <rect x="169.6" y="180.5" width="26" height="7.5" rx="2" fill="#cbd5e1" stroke="#10b981" stroke-width="1"/>
+            <text x="182.6" y="177" text-anchor="middle" font-size="9.5" font-weight="700" fill="#047857">5</text>
+
+            <rect x="225.0" y="180.5" width="26" height="7.5" rx="2" fill="#cbd5e1"/>
+            <text x="238.0" y="177" text-anchor="middle" font-size="9" fill="#64748b">5</text>
+
+            <rect x="280.4" y="179" width="26" height="9" rx="2" fill="#cbd5e1"/>
+            <text x="293.4" y="176" text-anchor="middle" font-size="9" fill="#64748b">6</text>
+
+            <rect x="335.9" y="180.5" width="26" height="7.5" rx="2" fill="#cbd5e1"/>
+            <text x="348.9" y="177" text-anchor="middle" font-size="9" fill="#64748b">5</text>
+
+            <text x="404.3" y="183" text-anchor="middle" font-size="11" fill="#94a3b8">—</text>
+
+            <!-- Frame labels -->
+            <g font-size="10.5" fill="#475569" text-anchor="middle">
+              <text x="71.7" y="207">F0</text>
+              <text x="127.1" y="207">F1</text>
+              <text x="182.6" y="207" font-weight="700" fill="#0f172a">F2</text>
+              <text x="238.0" y="207">F3</text>
+              <text x="293.4" y="207">F4</text>
+              <text x="348.9" y="207">F5</text>
+              <text x="404.3" y="207">F6</text>
+            </g>
+
+            <!-- Footer caption -->
+            <text x="14" y="230" font-size="10.5" fill="#475569">
+              <tspan x="14" dy="0">Random noise at F2 causes a small spike, still below Main 30;</tspan>
+              <tspan x="14" dy="16">taking min on the lower track drops it to 5—no false upscale.</tspan>
+            </text>
+          </g>
+
+          <!-- ==================== Card ②: Anime "On Twos" ==================== -->
+          <g transform="translate(490, 82)">
+            <rect x="0" y="0" width="446" height="262" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" filter="url(#cardShadow)"/>
+
+            <!-- Header -->
+            <text x="14" y="22" font-size="12" font-weight="700" fill="#0f172a">② Anime "On Twos" (A₁ A₂ B₁ B₂ C₁ C₂)</text>
+            <rect x="260" y="8" width="172" height="20" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+            <text x="346" y="21.5" text-anchor="middle" font-size="10" font-weight="600" fill="#047857">Upper catches cuts → 50% saved</text>
+
+            <!-- Decision strip -->
+            <text x="14" y="44.5" font-size="9.5" font-weight="600" fill="#64748b">Result</text>
+            <!-- 6 frame centers x: 76.3, 141.0, 205.7, 270.3, 335.0, 399.7 (width 48) -->
+            <rect x="52.3" y="36" width="48" height="10" rx="2.5" fill="#3b82f6"/>
+            <rect x="117.0" y="36" width="48" height="10" rx="2.5" fill="#10b981"/>
+            <rect x="181.7" y="36" width="48" height="10" rx="2.5" fill="#3b82f6"/>
+            <rect x="246.3" y="36" width="48" height="10" rx="2.5" fill="#10b981"/>
+            <rect x="311.0" y="36" width="48" height="10" rx="2.5" fill="#3b82f6"/>
+            <rect x="375.7" y="36" width="48" height="10" rx="2.5" fill="#10b981"/>
+
+            <!-- Upper chart: vs Prev -->
+            <rect x="44" y="54" width="388" height="68" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+            <text x="52" y="67" font-size="10" font-weight="600" fill="#475569">vs Prev</text>
+            <text x="424" y="67" text-anchor="end" font-size="10" font-weight="600" fill="#d97706">Main 30</text>
+            <line x1="45" y1="88" x2="431" y2="88" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="5 3"/>
+
+            <!-- A1 1st frame -->
+            <rect x="62.3" y="102" width="28" height="16" rx="3" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
+            <text x="76.3" y="113" text-anchor="middle" font-size="9" font-weight="600" fill="#2563eb">1st</text>
+            <!-- A2=2, B1=44, B2=2, C1=42, C2=2 -->
+            <rect x="127.0" y="115" width="28" height="3" rx="1.5" fill="#cbd5e1"/>
+            <text x="141.0" y="111.5" text-anchor="middle" font-size="9" fill="#64748b">2</text>
+
+            <rect x="191.7" y="74" width="28" height="44" rx="2.5" fill="#3b82f6"/>
+            <text x="205.7" y="70.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">44</text>
+
+            <rect x="256.3" y="115" width="28" height="3" rx="1.5" fill="#cbd5e1"/>
+            <text x="270.3" y="111.5" text-anchor="middle" font-size="9" fill="#64748b">2</text>
+
+            <rect x="321.0" y="76" width="28" height="42" rx="2.5" fill="#3b82f6"/>
+            <text x="335.0" y="72.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">42</text>
+
+            <rect x="385.7" y="115" width="28" height="3" rx="1.5" fill="#cbd5e1"/>
+            <text x="399.7" y="111.5" text-anchor="middle" font-size="9" fill="#64748b">2</text>
+
+            <!-- Lower chart: min(Prev, Next) -->
+            <rect x="44" y="128" width="388" height="64" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+            <text x="52" y="141" font-size="10" font-weight="600" fill="#475569">min(Prev, Next)</text>
+            <text x="424" y="141" text-anchor="end" font-size="10" font-weight="600" fill="#0d9488">Slow 15</text>
+            <line x1="45" y1="165.5" x2="431" y2="165.5" stroke="#14b8a6" stroke-width="1.4" stroke-dasharray="5 3"/>
+
+            <text x="76.3" y="183" text-anchor="middle" font-size="11" fill="#94a3b8">—</text>
+
+            <rect x="127.0" y="185" width="28" height="3" rx="1.5" fill="#cbd5e1"/>
+            <text x="141.0" y="181.5" text-anchor="middle" font-size="9" fill="#64748b">2</text>
+
+            <rect x="191.7" y="185" width="28" height="3" rx="1.5" fill="#cbd5e1"/>
+            <text x="205.7" y="181.5" text-anchor="middle" font-size="9" fill="#64748b">2</text>
+
+            <rect x="256.3" y="185" width="28" height="3" rx="1.5" fill="#cbd5e1"/>
+            <text x="270.3" y="181.5" text-anchor="middle" font-size="9" fill="#64748b">2</text>
+
+            <rect x="321.0" y="185" width="28" height="3" rx="1.5" fill="#cbd5e1"/>
+            <text x="335.0" y="181.5" text-anchor="middle" font-size="9" fill="#64748b">2</text>
+
+            <text x="399.7" y="183" text-anchor="middle" font-size="11" fill="#94a3b8">—</text>
+
+            <!-- Frame labels -->
+            <g font-size="10.5" fill="#475569" text-anchor="middle">
+              <text x="76.3" y="207">A₁</text>
+              <text x="141.0" y="207">A₂</text>
+              <text x="205.7" y="207" font-weight="700" fill="#1d4ed8">B₁</text>
+              <text x="270.3" y="207">B₂</text>
+              <text x="335.0" y="207" font-weight="700" fill="#1d4ed8">C₁</text>
+              <text x="399.7" y="207">C₂</text>
+            </g>
+
+            <!-- Footer caption -->
+            <text x="14" y="230" font-size="10.5" fill="#475569">
+              <tspan x="14" dy="0">Even though duplicate A₂ sits right before the big jump at B₁,</tspan>
+              <tspan x="14" dy="16">lower min stays near 0—only real changes B₁ and C₁ upscale.</tspan>
+            </text>
+          </g>
+
+          <!-- ==================== Card ③: Slow Pan / Fade ==================== -->
+          <g transform="translate(24, 360)">
+            <rect x="0" y="0" width="446" height="262" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" filter="url(#cardShadow)"/>
+
+            <!-- Header -->
+            <text x="14" y="22" font-size="12.5" font-weight="700" fill="#0f172a">③ Slow Pan / Fade (Continuous)</text>
+            <rect x="234" y="8" width="198" height="20" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+            <text x="333" y="21.5" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">Lower takes over → Smooth upscale</text>
+
+            <!-- Decision strip -->
+            <text x="14" y="44.5" font-size="9.5" font-weight="600" fill="#64748b">Result</text>
+            <rect x="50.7" y="36" width="42" height="10" rx="2.5" fill="#3b82f6"/>
+            <rect x="106.1" y="36" width="42" height="10" rx="2.5" fill="#10b981"/>
+            <rect x="161.6" y="36" width="42" height="10" rx="2.5" fill="#3b82f6"/>
+            <rect x="217.0" y="36" width="42" height="10" rx="2.5" fill="#3b82f6"/>
+            <rect x="272.4" y="36" width="42" height="10" rx="2.5" fill="#3b82f6"/>
+            <rect x="327.9" y="36" width="42" height="10" rx="2.5" fill="#10b981"/>
+            <rect x="383.3" y="36" width="42" height="10" rx="2.5" fill="#10b981"/>
+
+            <!-- Upper chart: vs Prev -->
+            <rect x="44" y="54" width="388" height="68" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+            <text x="52" y="67" font-size="10" font-weight="600" fill="#475569">vs Prev</text>
+            <text x="424" y="67" text-anchor="end" font-size="10" font-weight="600" fill="#d97706">Main 30</text>
+            <line x1="45" y1="88" x2="431" y2="88" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="5 3"/>
+
+            <!-- F0 1st frame -->
+            <rect x="58.7" y="102" width="26" height="16" rx="3" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
+            <text x="71.7" y="113" text-anchor="middle" font-size="9" font-weight="600" fill="#2563eb">1st</text>
+            <!-- F1=4, F2=21, F3=22, F4=21, F5=20, F6=4 -->
+            <rect x="114.1" y="114" width="26" height="4" rx="2" fill="#cbd5e1"/>
+            <text x="127.1" y="111" text-anchor="middle" font-size="9" fill="#64748b">4</text>
+
+            <rect x="169.6" y="97" width="26" height="21" rx="2" fill="#cbd5e1"/>
+            <text x="182.6" y="94" text-anchor="middle" font-size="9" fill="#475569">21</text>
+
+            <rect x="225.0" y="96" width="26" height="22" rx="2" fill="#cbd5e1"/>
+            <text x="238.0" y="93" text-anchor="middle" font-size="9" fill="#475569">22</text>
+
+            <rect x="280.4" y="97" width="26" height="21" rx="2" fill="#cbd5e1"/>
+            <text x="293.4" y="94" text-anchor="middle" font-size="9" fill="#475569">21</text>
+
+            <rect x="335.9" y="98" width="26" height="20" rx="2" fill="#cbd5e1"/>
+            <text x="348.9" y="95" text-anchor="middle" font-size="9" fill="#475569">20</text>
+
+            <rect x="391.3" y="114" width="26" height="4" rx="2" fill="#cbd5e1"/>
+            <text x="404.3" y="111" text-anchor="middle" font-size="9" fill="#64748b">4</text>
+
+            <!-- Lower chart: min(Prev, Next) -->
+            <rect x="44" y="128" width="388" height="64" rx="6" fill="#f0fdfa" stroke="#ccfbf1" stroke-width="1"/>
+            <text x="52" y="141" font-size="10" font-weight="600" fill="#0f766e">min(Prev, Next)</text>
+            <text x="424" y="141" text-anchor="end" font-size="10" font-weight="600" fill="#0d9488">Slow 15</text>
+            <line x1="45" y1="165.5" x2="431" y2="165.5" stroke="#14b8a6" stroke-width="1.4" stroke-dasharray="5 3"/>
+
+            <text x="71.7" y="183" text-anchor="middle" font-size="11" fill="#94a3b8">—</text>
+
+            <rect x="114.1" y="182" width="26" height="6" rx="2" fill="#cbd5e1"/>
+            <text x="127.1" y="179" text-anchor="middle" font-size="9" fill="#64748b">4</text>
+
+            <rect x="169.6" y="156.5" width="26" height="31.5" rx="2.5" fill="#0d9488"/>
+            <text x="182.6" y="153" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">21</text>
+
+            <rect x="225.0" y="156.5" width="26" height="31.5" rx="2.5" fill="#0d9488"/>
+            <text x="238.0" y="153" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">21</text>
+
+            <rect x="280.4" y="158" width="26" height="30" rx="2.5" fill="#0d9488"/>
+            <text x="293.4" y="154.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">20</text>
+
+            <rect x="335.9" y="182" width="26" height="6" rx="2" fill="#cbd5e1"/>
+            <text x="348.9" y="179" text-anchor="middle" font-size="9" fill="#64748b">4</text>
+
+            <text x="404.3" y="183" text-anchor="middle" font-size="11" fill="#94a3b8">—</text>
+
+            <!-- Frame labels -->
+            <g font-size="10" fill="#475569" text-anchor="middle">
+              <text x="71.7" y="207">Still</text>
+              <text x="127.1" y="207">Still</text>
+              <text x="182.6" y="207" font-weight="700" fill="#0f766e">Slow₁</text>
+              <text x="238.0" y="207" font-weight="700" fill="#0f766e">Slow₂</text>
+              <text x="293.4" y="207" font-weight="700" fill="#0f766e">Slow₃</text>
+              <text x="348.9" y="207">Stop</text>
+              <text x="404.3" y="207">Still</text>
+            </g>
+
+            <!-- Footer caption -->
+            <text x="14" y="230" font-size="10.5" fill="#475569">
+              <tspan x="14" dy="0">Single-frame diffs (~21) stay below Main 30, but continuous motion</tspan>
+              <tspan x="14" dy="16">keeps lower min above 15—smoothly upscaling every slow frame.</tspan>
+            </text>
+          </g>
+
+          <!-- ==================== Card ④: Scene Cut / Subtitle / Blink ==================== -->
+          <g transform="translate(490, 360)">
+            <rect x="0" y="0" width="446" height="262" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" filter="url(#cardShadow)"/>
+
+            <!-- Header -->
+            <text x="14" y="22" font-size="12.5" font-weight="700" fill="#0f172a">④ Scene Cut / Subtitle / Blink</text>
+            <rect x="234" y="8" width="198" height="20" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+            <text x="333" y="21.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1d4ed8">Upper spikes → Neighbors spared</text>
+
+            <!-- Decision strip -->
+            <text x="14" y="44.5" font-size="9.5" font-weight="600" fill="#64748b">Result</text>
+            <rect x="50.7" y="36" width="42" height="10" rx="2.5" fill="#3b82f6"/>
+            <rect x="106.1" y="36" width="42" height="10" rx="2.5" fill="#10b981"/>
+            <rect x="161.6" y="36" width="42" height="10" rx="2.5" fill="#10b981"/>
+            <rect x="217.0" y="36" width="42" height="10" rx="2.5" fill="#3b82f6"/>
+            <rect x="272.4" y="36" width="42" height="10" rx="2.5" fill="#10b981"/>
+            <rect x="327.9" y="36" width="42" height="10" rx="2.5" fill="#10b981"/>
+            <rect x="383.3" y="36" width="42" height="10" rx="2.5" fill="#10b981"/>
+
+            <!-- Upper chart: vs Prev -->
+            <rect x="44" y="54" width="388" height="68" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+            <text x="52" y="67" font-size="10" font-weight="600" fill="#475569">vs Prev</text>
+            <text x="424" y="67" text-anchor="end" font-size="10" font-weight="600" fill="#d97706">Main 30</text>
+            <line x1="45" y1="88" x2="431" y2="88" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="5 3"/>
+
+            <!-- F0 1st frame -->
+            <rect x="58.7" y="102" width="26" height="16" rx="3" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
+            <text x="71.7" y="113" text-anchor="middle" font-size="9" font-weight="600" fill="#2563eb">1st</text>
+            <!-- F1=5, F2=4, F3=47, F4=5, F5=6, F6=5 -->
+            <rect x="114.1" y="113" width="26" height="5" rx="2" fill="#cbd5e1"/>
+            <text x="127.1" y="110" text-anchor="middle" font-size="9" fill="#64748b">5</text>
+
+            <rect x="169.6" y="114" width="26" height="4" rx="2" fill="#cbd5e1"/>
+            <text x="182.6" y="111" text-anchor="middle" font-size="9" fill="#64748b">4</text>
+
+            <rect x="225.0" y="71" width="26" height="47" rx="2.5" fill="#3b82f6"/>
+            <text x="238.0" y="67.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">47</text>
+
+            <rect x="280.4" y="113" width="26" height="5" rx="2" fill="#cbd5e1"/>
+            <text x="293.4" y="110" text-anchor="middle" font-size="9" fill="#64748b">5</text>
+
+            <rect x="335.9" y="112" width="26" height="6" rx="2" fill="#cbd5e1"/>
+            <text x="348.9" y="109" text-anchor="middle" font-size="9" fill="#64748b">6</text>
+
+            <rect x="391.3" y="113" width="26" height="5" rx="2" fill="#cbd5e1"/>
+            <text x="404.3" y="110" text-anchor="middle" font-size="9" fill="#64748b">5</text>
+
+            <!-- Lower chart: min(Prev, Next) -->
+            <rect x="44" y="128" width="388" height="64" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+            <text x="52" y="141" font-size="10" font-weight="600" fill="#475569">min(Prev, Next)</text>
+            <text x="424" y="141" text-anchor="end" font-size="10" font-weight="600" fill="#0d9488">Slow 15</text>
+            <line x1="45" y1="165.5" x2="431" y2="165.5" stroke="#14b8a6" stroke-width="1.4" stroke-dasharray="5 3"/>
+
+            <text x="71.7" y="183" text-anchor="middle" font-size="11" fill="#94a3b8">—</text>
+
+            <rect x="114.1" y="182" width="26" height="6" rx="2" fill="#cbd5e1"/>
+            <text x="127.1" y="179" text-anchor="middle" font-size="9" fill="#64748b">4</text>
+
+            <rect x="169.6" y="182" width="26" height="6" rx="2" fill="#cbd5e1"/>
+            <text x="182.6" y="179" text-anchor="middle" font-size="9" fill="#64748b">4</text>
+
+            <rect x="225.0" y="180.5" width="26" height="7.5" rx="2" fill="#cbd5e1"/>
+            <text x="238.0" y="177" text-anchor="middle" font-size="9" fill="#64748b">5</text>
+
+            <rect x="280.4" y="180.5" width="26" height="7.5" rx="2" fill="#cbd5e1"/>
+            <text x="293.4" y="177" text-anchor="middle" font-size="9" fill="#64748b">5</text>
+
+            <rect x="335.9" y="180.5" width="26" height="7.5" rx="2" fill="#cbd5e1"/>
+            <text x="348.9" y="177" text-anchor="middle" font-size="9" fill="#64748b">5</text>
+
+            <text x="404.3" y="183" text-anchor="middle" font-size="11" fill="#94a3b8">—</text>
+
+            <!-- Frame labels -->
+            <g font-size="10" fill="#475569" text-anchor="middle">
+              <text x="71.7" y="207">F0</text>
+              <text x="127.1" y="207">Still</text>
+              <text x="182.6" y="207">Still</text>
+              <text x="238.0" y="207" font-weight="700" fill="#1d4ed8">Cut</text>
+              <text x="293.4" y="207">Still</text>
+              <text x="348.9" y="207">Still</text>
+              <text x="404.3" y="207">Still</text>
+            </g>
+
+            <!-- Footer caption -->
+            <text x="14" y="230" font-size="10.5" fill="#475569">
+              <tspan x="14" dy="0">The sudden change crosses Main 30 and triggers an immediate upscale;</tspan>
+              <tspan x="14" dy="16">neighboring static frames stay low on the lower track and are reused.</tspan>
+            </text>
+          </g>
+        </svg>

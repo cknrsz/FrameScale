@@ -1,0 +1,7 @@
+-r requirements.txt
+fastapi>=0.115
+uvicorn>=0.30
+pydantic>=2.8
+Pillow>=10.0
+psutil>=6.0
+av>=13.0
